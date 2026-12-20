@@ -1,0 +1,35 @@
+# Serveur d'analyse multimédia.
+#
+#   docker compose up --build                  -> serveur seul (serveur central sur la machine hôte, port 5000)
+#   docker compose --profile dev up --build    -> + faux serveur central pour tester sans Java/Mongo/API
+#
+# Dans la pile complète du projet, mettre CENTRAL_HOST au nom du service du serveur TCP Java.
+services:
+  media:
+    build: ./serveur
+    ports:
+      - "8765:8765"
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      CENTRAL_HOST: ${CENTRAL_HOST:-host.docker.internal}
+      CENTRAL_PORT: ${CENTRAL_PORT:-5000}
+      MEDIA_TOKEN: ${MEDIA_TOKEN:-}
+      # 1 = faux modèles pour les tâches pas encore entraînées
+      MEDIA_DEMO: ${MEDIA_DEMO:-1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./serveur/models:/app/models:ro
+      # à partager avec l'API pour afficher les images / écouter les extraits
+      - media-storage:/app/storage
+    restart: unless-stopped
+
+  fake-central:
+    profiles: ["dev"]
+    image: python:3.12-slim
+    command: ["python", "-u", "/tools/fake_central.py", "5000"]
+    volumes:
+      - ./serveur/tools:/tools:ro
+
+volumes:
+  media-storage:

@@ -1,0 +1,9 @@
+# à installer depuis le dossier training/ :  pip install -r requirements.txt
+# (CPU uniquement : ajouter --index-url https://download.pytorch.org/whl/cpu pour une installation plus légère)
+torch>=2.4
+torchvision>=0.19
+onnx>=1.16
+onnxscript>=0.1
+onnxruntime>=1.16
+# prétraitement partagé avec le serveur : le modèle voit les mêmes entrées en entraînement et en production
+-e ../serveur

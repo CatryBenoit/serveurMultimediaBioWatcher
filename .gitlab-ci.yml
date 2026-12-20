@@ -1,0 +1,51 @@
+# Serveur multimédia BioWatcher : tests + image Docker
+stages: [test, build]
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip-cache"
+
+tests-serveur:
+  stage: test
+  image: python:3.12-slim
+  cache:
+    paths: [.pip-cache]
+  script:
+    - cd serveur
+    - pip install -e ".[test]"
+    - python -m pytest -q --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: serveur/report.xml
+
+# vérifie que les scripts d'entraînement tournent et que leurs modèles se chargent dans le serveur
+# (faux jeu de données minuscule, quelques secondes ; lancé seulement si training/ ou le prétraitement change)
+training-smoke:
+  stage: test
+  image: python:3.12-slim
+  rules:
+    - changes: [training/**/*, serveur/mediaserver/preprocess.py, serveur/mediaserver/models.py]
+  cache:
+    paths: [.pip-cache]
+  script:
+    - cd training
+    - pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+    - pip install -r requirements.txt
+    - python make_fake_dataset.py /tmp/fake
+    - python train_image.py --task fauna --data /tmp/fake/fauna --epochs 1 --no-pretrained --workers 0 --out /tmp/fake/models
+    - python train_audio.py --data /tmp/fake/sound --epochs 1 --workers 0 --out /tmp/fake/models
+    - python evaluate.py --task fauna --data /tmp/fake/fauna/test --models /tmp/fake/models
+    - python evaluate.py --task sound --data /tmp/fake/sound/test --models /tmp/fake/models
+
+docker-image:
+  stage: build
+  image: docker:27
+  services: [docker:27-dind]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+  allow_failure: true
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE/media:$CI_COMMIT_SHORT_SHA" serveur
+    - docker push "$CI_REGISTRY_IMAGE/media:$CI_COMMIT_SHORT_SHA"

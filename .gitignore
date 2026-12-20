@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# médias reçus par le serveur
+serveur/storage/
+
+# jeux de données (trop gros pour git : à partager autrement)
+training/data/
+training/fake_data/
+
+# anciennes versions des modèles gardées par l'export
+serveur/models/**/*.prev.*
+*.onnx.tmp*
