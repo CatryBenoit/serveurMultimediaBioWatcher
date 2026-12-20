@@ -1,0 +1,536 @@
+{
+  "date": "2026-12-20T22:11:46",
+  "classes": [
+    "background",
+    "coup_de_feu",
+    "moteur",
+    "tronconneuse"
+  ],
+  "n_files": 610,
+  "folds": 5,
+  "seed": 42,
+  "results": [
+    {
+      "name": "soundcnn",
+      "description": "SoundCNN (le nôtre) : petit CNN entraîné de zéro sur log-mel 8 kHz",
+      "f1_macro": {
+        "mean": 0.7150182716764368,
+        "std": 0.09877324932581974
+      },
+      "balanced_accuracy": {
+        "mean": 0.7445294329853154,
+        "std": 0.12828889485974226
+      },
+      "false_alarm_rate": {
+        "mean": 0.11388888888888889,
+        "std": 0.053719665571704774
+      },
+      "missed_event_rate": {
+        "mean": 0.12283633453381353,
+        "std": 0.12681706245459606
+      },
+      "pooled": {
+        "f1_macro": 0.7354094220841287,
+        "balanced_accuracy": 0.7443218954248366,
+        "accuracy": 0.860655737704918,
+        "per_class": {
+          "background": {
+            "precision": 0.9114285714285715,
+            "recall": 0.8861111111111111,
+            "f1": 0.8985915492957747,
+            "support": 360
+          },
+          "coup_de_feu": {
+            "precision": 0.903954802259887,
+            "recall": 0.9411764705882353,
+            "f1": 0.9221902017291066,
+            "support": 170
+          },
+          "moteur": {
+            "precision": 0.4358974358974359,
+            "recall": 0.425,
+            "f1": 0.43037974683544306,
+            "support": 40
+          },
+          "tronconneuse": {
+            "precision": 0.6590909090909091,
+            "recall": 0.725,
+            "f1": 0.6904761904761905,
+            "support": 40
+          }
+        },
+        "confusion": [
+          [
+            319,
+            10,
+            18,
+            13
+          ],
+          [
+            6,
+            160,
+            4,
+            0
+          ],
+          [
+            18,
+            3,
+            17,
+            2
+          ],
+          [
+            7,
+            4,
+            0,
+            29
+          ]
+        ],
+        "false_alarm_rate": 0.11388888888888889,
+        "missed_event_rate": 0.124
+      },
+      "latency_ms_5s": 10.7,
+      "params_millions": 0.58,
+      "bias_ambience": {
+        "n": 170,
+        "gunshot_rate": 0.011764705882352941,
+        "background_rate": 0.48823529411764705
+      },
+      "wall_time_s": 783.0
+    },
+    {
+      "name": "mobilenet_mel",
+      "description": "MobileNetV3-small pré-entraîné ImageNet, ré-entraîné sur log-mel 8 kHz",
+      "f1_macro": {
+        "mean": 0.7919918045687729,
+        "std": 0.05779696955937158
+      },
+      "balanced_accuracy": {
+        "mean": 0.8908817163228928,
+        "std": 0.042392319724210786
+      },
+      "false_alarm_rate": {
+        "mean": 0.23333333333333334,
+        "std": 0.09354143466934853
+      },
+      "missed_event_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "pooled": {
+        "f1_macro": 0.7881970574700198,
+        "balanced_accuracy": 0.8909313725490197,
+        "accuracy": 0.8377049180327869,
+        "per_class": {
+          "background": {
+            "precision": 1.0,
+            "recall": 0.7666666666666667,
+            "f1": 0.8679245283018868,
+            "support": 360
+          },
+          "coup_de_feu": {
+            "precision": 0.9470588235294117,
+            "recall": 0.9470588235294117,
+            "f1": 0.9470588235294117,
+            "support": 170
+          },
+          "moteur": {
+            "precision": 0.3225806451612903,
+            "recall": 1.0,
+            "f1": 0.4878048780487805,
+            "support": 40
+          },
+          "tronconneuse": {
+            "precision": 0.85,
+            "recall": 0.85,
+            "f1": 0.85,
+            "support": 40
+          }
+        },
+        "confusion": [
+          [
+            276,
+            8,
+            70,
+            6
+          ],
+          [
+            0,
+            161,
+            9,
+            0
+          ],
+          [
+            0,
+            0,
+            40,
+            0
+          ],
+          [
+            0,
+            1,
+            5,
+            34
+          ]
+        ],
+        "false_alarm_rate": 0.23333333333333334,
+        "missed_event_rate": 0.0
+      },
+      "latency_ms_5s": 32.7,
+      "params_millions": 1.52,
+      "bias_ambience": {
+        "n": 170,
+        "gunshot_rate": 0.32941176470588235,
+        "background_rate": 0.041176470588235294
+      },
+      "wall_time_s": 671.1
+    },
+    {
+      "name": "ast_probe",
+      "description": "Audio Spectrogram Transformer (MIT), pré-entraîné AudioSet, embedding 768 + régression logistique",
+      "f1_macro": {
+        "mean": 0.9830935671329165,
+        "std": 0.01929013300197451
+      },
+      "balanced_accuracy": {
+        "mean": 0.9853349673202615,
+        "std": 0.015237749456563586
+      },
+      "false_alarm_rate": {
+        "mean": 0.0027777777777777775,
+        "std": 0.005555555555555555
+      },
+      "missed_event_rate": {
+        "mean": 0.004,
+        "std": 0.008
+      },
+      "pooled": {
+        "f1_macro": 0.9829768605670262,
+        "balanced_accuracy": 0.9853349673202614,
+        "accuracy": 0.9934426229508196,
+        "per_class": {
+          "background": {
+            "precision": 0.9972222222222222,
+            "recall": 0.9972222222222222,
+            "f1": 0.9972222222222222,
+            "support": 360
+          },
+          "coup_de_feu": {
+            "precision": 1.0,
+            "recall": 0.9941176470588236,
+            "f1": 0.9970501474926253,
+            "support": 170
+          },
+          "moteur": {
+            "precision": 0.9743589743589743,
+            "recall": 0.95,
+            "f1": 0.9620253164556962,
+            "support": 40
+          },
+          "tronconneuse": {
+            "precision": 0.9523809523809523,
+            "recall": 1.0,
+            "f1": 0.975609756097561,
+            "support": 40
+          }
+        },
+        "confusion": [
+          [
+            359,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            169,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            38,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "false_alarm_rate": 0.002777777777777778,
+        "missed_event_rate": 0.004
+      },
+      "latency_ms_5s": 1927.5,
+      "params_millions": 86.19,
+      "bias_ambience": {
+        "n": 170,
+        "gunshot_rate": 0.9823529411764705,
+        "background_rate": 0.01764705882352941
+      },
+      "wall_time_s": 254.7
+    },
+    {
+      "name": "clap_probe",
+      "description": "CLAP (LAION, encodeur audio HTSAT), embedding 512 + régression logistique",
+      "f1_macro": {
+        "mean": 0.9967091731797615,
+        "std": 0.006581653640477202
+      },
+      "balanced_accuracy": {
+        "mean": 0.9993055555555556,
+        "std": 0.001388888888888884
+      },
+      "false_alarm_rate": {
+        "mean": 0.0027777777777777775,
+        "std": 0.005555555555555555
+      },
+      "missed_event_rate": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "pooled": {
+        "f1_macro": 0.9965658751008775,
+        "balanced_accuracy": 0.9993055555555556,
+        "accuracy": 0.9983606557377049,
+        "per_class": {
+          "background": {
+            "precision": 1.0,
+            "recall": 0.9972222222222222,
+            "f1": 0.9986091794158554,
+            "support": 360
+          },
+          "coup_de_feu": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 170
+          },
+          "moteur": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 40
+          },
+          "tronconneuse": {
+            "precision": 0.975609756097561,
+            "recall": 1.0,
+            "f1": 0.9876543209876543,
+            "support": 40
+          }
+        },
+        "confusion": [
+          [
+            359,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            170,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            40,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "false_alarm_rate": 0.002777777777777778,
+        "missed_event_rate": 0.0
+      },
+      "latency_ms_5s": 257.3,
+      "params_millions": 28.19,
+      "bias_ambience": {
+        "n": 170,
+        "gunshot_rate": 0.9588235294117647,
+        "background_rate": 0.041176470588235294
+      },
+      "wall_time_s": 29.6
+    },
+    {
+      "name": "clap_zeroshot",
+      "description": "CLAP zéro-shot : comparaison avec des descriptions textuelles, aucun entraînement",
+      "f1_macro": {
+        "mean": 0.5590999224295836,
+        "std": 0.03726656416747082
+      },
+      "balanced_accuracy": {
+        "mean": 0.7863005050505051,
+        "std": 0.03647547860879749
+      },
+      "false_alarm_rate": {
+        "mean": 0.7055555555555555,
+        "std": 0.07157832625958406
+      },
+      "missed_event_rate": {
+        "mean": 0.004081632653061224,
+        "std": 0.008163265306122448
+      },
+      "pooled": {
+        "f1_macro": 0.5584835226860305,
+        "balanced_accuracy": 0.7864787581699346,
+        "accuracy": 0.5688524590163935,
+        "per_class": {
+          "background": {
+            "precision": 0.9906542056074766,
+            "recall": 0.29444444444444445,
+            "f1": 0.4539614561027837,
+            "support": 360
+          },
+          "coup_de_feu": {
+            "precision": 0.6194029850746269,
+            "recall": 0.9764705882352941,
+            "f1": 0.7579908675799086,
+            "support": 170
+          },
+          "moteur": {
+            "precision": 0.22727272727272727,
+            "recall": 0.875,
+            "f1": 0.36082474226804123,
+            "support": 40
+          },
+          "tronconneuse": {
+            "precision": 0.49382716049382713,
+            "recall": 1.0,
+            "f1": 0.6611570247933884,
+            "support": 40
+          }
+        },
+        "confusion": [
+          [
+            106,
+            102,
+            116,
+            36
+          ],
+          [
+            1,
+            166,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            35,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "false_alarm_rate": 0.7055555555555556,
+        "missed_event_rate": 0.004
+      },
+      "latency_ms_5s": 268.2,
+      "params_millions": 28.19,
+      "bias_ambience": {
+        "n": 170,
+        "gunshot_rate": 0.7823529411764706,
+        "background_rate": 0.058823529411764705
+      },
+      "wall_time_s": 3.7
+    },
+    {
+      "name": "panns_probe",
+      "description": "PANNs CNN14 (Kong et al.), pré-entraîné AudioSet, embedding 2048 + régression logistique",
+      "f1_macro": {
+        "mean": 0.9586739682982536,
+        "std": 0.023965862297072014
+      },
+      "balanced_accuracy": {
+        "mean": 0.9594771241830065,
+        "std": 0.023127048887277537
+      },
+      "false_alarm_rate": {
+        "mean": 0.01944444444444444,
+        "std": 0.016666666666666666
+      },
+      "missed_event_rate": {
+        "mean": 0.02,
+        "std": 0.03098386676965934
+      },
+      "pooled": {
+        "f1_macro": 0.9587237738031245,
+        "balanced_accuracy": 0.9594771241830065,
+        "accuracy": 0.9754098360655737,
+        "per_class": {
+          "background": {
+            "precision": 0.9860335195530726,
+            "recall": 0.9805555555555555,
+            "f1": 0.9832869080779945,
+            "support": 360
+          },
+          "coup_de_feu": {
+            "precision": 0.9709302325581395,
+            "recall": 0.9823529411764705,
+            "f1": 0.9766081871345029,
+            "support": 170
+          },
+          "moteur": {
+            "precision": 0.925,
+            "recall": 0.925,
+            "f1": 0.925,
+            "support": 40
+          },
+          "tronconneuse": {
+            "precision": 0.95,
+            "recall": 0.95,
+            "f1": 0.95,
+            "support": 40
+          }
+        },
+        "confusion": [
+          [
+            353,
+            5,
+            2,
+            0
+          ],
+          [
+            3,
+            167,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            37,
+            2
+          ],
+          [
+            1,
+            0,
+            1,
+            38
+          ]
+        ],
+        "false_alarm_rate": 0.019444444444444445,
+        "missed_event_rate": 0.02
+      },
+      "latency_ms_5s": 172.0,
+      "params_millions": 81.84,
+      "bias_ambience": {
+        "n": 170,
+        "gunshot_rate": 0.5705882352941176,
+        "background_rate": 0.4294117647058823
+      },
+      "wall_time_s": 95.4
+    }
+  ]
+}
