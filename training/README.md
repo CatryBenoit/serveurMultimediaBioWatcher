@@ -63,6 +63,38 @@ Pour l'éviter, ranger chaque rafale dans son propre sous-dossier et ajouter
 `data/` est ignoré par git : les jeux de données sont trop gros. Il faut les
 partager autrement (disque, Drive...).
 
+### Sons : import automatique (ESC-50 + Katsis)
+
+```bash
+python import_sound_datasets.py        # ~ 700 Mo à télécharger, une seule fois
+python prepare_dataset.py data/raw/sound data/sound --group-by-folder
+python train_audio.py --data data/sound --sample-rate 8000
+```
+
+Ce que fait le script :
+- **ESC-50** (CC BY-NC) : `chainsaw` → `tronconneuse`, `engine` → `moteur`.
+  Pluie, vent, criquets, insectes, oiseaux, orage, corneille, grenouille et
+  gouttes d'eau vont dans → `background`.
+- **Katsis 2022** (CC BY 4.0, forêt tropicale du Belize) : 747 coups de feu
+  → `coup_de_feu`, et 1 000 sons de fond → `background`.
+- Il écrit `data/raw/sound/SOURCES.md`, avec les citations à reprendre dans
+  le rapport.
+
+Deux précautions :
+- **`--group-by-folder` est indispensable.** Le script range ensemble les
+  extraits d'un même enregistrement (un tir contrôlé a été capté par 13
+  micros en même temps). Sans cette option, ils se répartiraient entre train
+  et test, et le score serait faussement bon.
+- **`--sample-rate 8000` est indispensable.** Katsis est enregistré à 8 kHz,
+  ESC-50 à 44,1 kHz. Sans cette option, le modèle apprendrait « son sans
+  aigus = coup de feu ». À 8 kHz, tous les sons ont la même bande de
+  fréquences, comme ceux qu'enverront les micros. Le serveur lit cette
+  fréquence dans `meta.json` et s'adapte tout seul.
+
+Il manque encore les oiseaux à suivre (`chouette_hulotte`…). On peut les
+prendre sur xeno-canto (compte gratuit nécessaire). Il faut aussi des sons
+d'ambiance d'une forêt locale, enregistrés au téléphone.
+
 ### Où trouver des données
 
 - **Faune** : vos propres photos et pièges photo, les photos « research grade »

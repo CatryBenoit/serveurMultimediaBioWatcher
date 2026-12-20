@@ -27,6 +27,16 @@ def test_decode_wav_rejects_too_long():
         pp.decode_wav(make_wav(seconds=pp.MAX_AUDIO_SECONDS + 1, rate=1000))
 
 
+def test_resample_removes_frequencies_above_new_limit():
+    # 6 kHz n'existe pas à 8 kHz (limite 4 kHz) : il doit disparaître, pas se replier à 2 kHz
+    rate = 44100
+    t = np.arange(rate) / rate
+    high = pp.resample((0.5 * np.sin(2 * np.pi * 6000 * t)).astype(np.float32), rate, 8000)
+    assert np.abs(high).max() < 0.01
+    low = pp.resample((0.5 * np.sin(2 * np.pi * 1000 * t)).astype(np.float32), rate, 8000)
+    assert 0.45 < np.abs(low[100:-100]).max() < 0.55
+
+
 def test_resample_keeps_duration():
     sig = np.zeros(22050, dtype=np.float32)
     assert len(pp.resample(sig, 22050, 16000)) == 16000

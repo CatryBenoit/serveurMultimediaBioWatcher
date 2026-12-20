@@ -123,14 +123,23 @@ def decode_wav(data: bytes) -> tuple[np.ndarray, int]:
 
 
 def resample(samples: np.ndarray, rate: int, target: int) -> np.ndarray:
-    """Rééchantillonnage par interpolation linéaire (suffisant pour des spectrogrammes mel)."""
-    if rate == target:
+    """Rééchantillonnage par FFT.
+
+    En descendant (44,1 kHz -> 8 kHz), les fréquences au-delà de la nouvelle
+    limite sont supprimées au lieu d'être repliées dans la bande utile comme
+    avec une simple interpolation : un son enregistré à 44,1 kHz et le même
+    enregistré à 8 kHz donnent alors le même spectrogramme.
+    """
+    if rate == target or len(samples) == 0:
         return samples
-    duration = len(samples) / rate
-    n_out = max(1, int(round(duration * target)))
-    t_in = np.arange(len(samples), dtype=np.float64) / rate
-    t_out = np.arange(n_out, dtype=np.float64) / target
-    return np.interp(t_out, t_in, samples).astype(np.float32)
+    n_out = max(1, int(round(len(samples) * target / rate)))
+    spec = np.fft.rfft(samples.astype(np.float64))
+    n_bins = n_out // 2 + 1
+    if n_bins <= len(spec):
+        spec = spec[:n_bins]
+    else:
+        spec = np.concatenate([spec, np.zeros(n_bins - len(spec), dtype=spec.dtype)])
+    return (np.fft.irfft(spec, n_out) * (n_out / len(samples))).astype(np.float32)
 
 
 def load_audio(data: bytes, params: dict[str, Any] | None = None) -> np.ndarray:
