@@ -36,16 +36,18 @@ Serveurmultimedia/
 │   │   ├── storage.py      conservation des médias où quelque chose a été détecté
 │   │   └── config.py       variables d'environnement, seuils
 │   ├── models/             <tâche>/model.onnx + meta.json (écrits par training/)
-│   ├── tests/              pytest (52 tests, dont bout en bout WebSocket -> faux serveur central)
+│   ├── tests/              pytest (73 tests, dont bout en bout WebSocket -> faux serveur central)
+│   │   └── acceptation/    tests d'acceptation Gherkin, un fichier par feature
 │   ├── tools/client.py     simule l'appli mobile
 │   ├── tools/fake_central.py  faux serveur Java pour développer seul
 │   └── Dockerfile
 └── training/               scripts d'entraînement (voir training/README.md)
 ```
 
-## Démarrage rapide (sans modèle entraîné)
+## Démarrage rapide
 
-Les modèles ne sont pas encore entraînés. Le mode `--demo` les remplace par de
+Seul le modèle de sons est entraîné ; ceux de fumée et de faune ne le sont pas
+encore. Le mode `--demo` remplace les modèles manquants par de
 faux modèles déterministes : la même photo donne toujours la même réponse. On
 peut ainsi développer l'appli mobile et tester toute la chaîne dès maintenant.
 
@@ -112,8 +114,25 @@ entraînés, on les ajuste avec `training/evaluate.py`.
 ## Tests
 
 ```bash
-cd serveur && python -m pytest -q
+cd serveur
+python -m pytest -q                      # tous les tests
+python -m pytest tests/acceptation -v    # seulement les tests d'acceptation
+python -m pytest tests/acceptation/test_identification_faune.py -v    # une seule feature
 ```
+
+Les tests d'acceptation (pytest-bdd) sont séparés par feature :
+
+| feature (`tests/acceptation/features/`) | test (`tests/acceptation/`) | scénarios |
+|---|---|---|
+| `analyse_multimedia.feature` | `test_analyse_multimedia.py` | 9 |
+| `dentification_faune.feature` | `test_identification_faune.py` | 4 |
+| `detection_sons_anormaux.feature` | `test_detection_sons_anormaux.py` | 2 |
+| `detection_fumee.feature` | `test_detection_fumee.py` | 1 |
+
+Ces `.feature` ne contiennent que ce que fait le serveur multimédia : analyser, répondre,
+conserver le média, transmettre au serveur central. Les alertes, les notifications et le
+tableau de bord sont décrits dans le dépôt `acceptancetests` et se testent côté API et site.
+Les étapes communes sont dans `conftest.py`, le serveur et les faux modèles dans `monde.py`.
 
 ## Ce que doivent faire les autres parties
 
