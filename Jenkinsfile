@@ -1,6 +1,6 @@
 // Serveur multimédia BioWatcher : compilation, tests, paquet Python.
 // L'agent Jenkins de l'IUT n'a pas Docker : l'image est construite sur le serveur de déploiement.
-// Prérequis sur l'agent : python3 avec le module venv.
+// Prérequis sur l'agent : python3 (3.10 ou plus).
 pipeline {
     agent any
 
@@ -20,9 +20,12 @@ pipeline {
         stage('Préparation') {
             steps {
                 sh 'python3 --version'
-                sh 'python3 -m venv --clear .venv'
+                // pas de paquet python3-venv sur l'agent : environnement sans pip, puis pip installé à part
+                sh 'python3 -m venv --clear --without-pip .venv'
                 // proxy seulement ici : les tests parlent à localhost et ne doivent pas passer par lui
                 withEnv(["http_proxy=${env.PROXY}", "https_proxy=${env.PROXY}"]) {
+                    sh '''"$PY" -c "import urllib.request as u; u.urlretrieve('https://bootstrap.pypa.io/get-pip.py', '.venv/get-pip.py')" '''
+                    sh '"$PY" .venv/get-pip.py --no-cache-dir'
                     sh 'cd serveur && "$PY" -m pip install --no-cache-dir -e ".[test]"'
                 }
             }
