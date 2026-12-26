@@ -1,5 +1,6 @@
-// Serveur multimédia BioWatcher : compilation, tests, image Docker.
-// Prérequis sur l'agent Jenkins : la commande docker.
+// Serveur multimédia BioWatcher : compilation, tests, paquet Python.
+// L'agent Jenkins de l'IUT n'a pas Docker : l'image est construite sur le serveur de déploiement.
+// Prérequis sur l'agent : python3 avec le module venv.
 pipeline {
     agent any
 
@@ -9,59 +10,46 @@ pipeline {
     }
 
     environment {
-        IMAGE = "biowatcher-media:${env.BUILD_NUMBER}"
-        TEST_IMAGE = "biowatcher-media-test:${env.BUILD_NUMBER}"
-        TEST_BOX = "biowatcher-media-test-${env.BUILD_NUMBER}"
-        SMOKE_BOX = "biowatcher-media-smoke-${env.BUILD_NUMBER}"
+        // chemin du workspace avec des espaces : toujours entre guillemets,
+        // et toujours "python -m ..." (pas les scripts de .venv/bin)
+        PY = "${env.WORKSPACE}/.venv/bin/python"
+        PROXY = 'http://proxy-web.univ-fcomte.fr:3128'
     }
 
     stages {
         stage('Préparation') {
             steps {
-                sh 'docker version'
-                sh 'docker build -f ci/Dockerfile.test -t "$TEST_IMAGE" .'
+                sh 'python3 --version'
+                sh 'python3 -m venv --clear .venv'
+                // proxy seulement ici : les tests parlent à localhost et ne doivent pas passer par lui
+                withEnv(["http_proxy=${env.PROXY}", "https_proxy=${env.PROXY}"]) {
+                    sh 'cd serveur && "$PY" -m pip install --no-cache-dir -e ".[test]"'
+                }
             }
         }
         stage('Compilation') {
             steps {
-                sh 'docker run --rm "$TEST_IMAGE" python -m compileall -q mediaserver tools tests'
+                sh 'cd serveur && "$PY" -m compileall -q mediaserver tools tests'
             }
         }
         stage('Tests') {
             steps {
-                sh 'docker run --name "$TEST_BOX" "$TEST_IMAGE" python -m pytest -q --junitxml=/tmp/report.xml'
+                sh 'cd serveur && "$PY" -m pytest -q --junitxml=report.xml'
             }
             post {
                 always {
-                    sh 'docker cp "$TEST_BOX:/tmp/report.xml" report.xml || true'
-                    junit allowEmptyResults: true, testResults: 'report.xml'
+                    junit allowEmptyResults: true, testResults: 'serveur/report.xml'
                 }
             }
         }
-        stage('Image Docker') {
+        stage('Paquet') {
             steps {
-                sh 'docker build -t "$IMAGE" serveur'
+                sh 'rm -rf dist'
+                withEnv(["http_proxy=${env.PROXY}", "https_proxy=${env.PROXY}"]) {
+                    sh '"$PY" -m pip wheel --no-cache-dir --no-deps -w dist ./serveur'
+                }
+                archiveArtifacts artifacts: 'dist/*.whl', fingerprint: true
             }
-        }
-        stage('Démarrage') {
-            steps {
-                sh 'docker run -d --name "$SMOKE_BOX" -e MEDIA_DEMO=1 "$IMAGE"'
-                sh '''
-                    for i in $(seq 1 20); do
-                        docker exec "$SMOKE_BOX" python -c "import socket; socket.create_connection(('127.0.0.1', 8765), 2)" 2>/dev/null && exit 0
-                        sleep 1
-                    done
-                    docker logs "$SMOKE_BOX"
-                    exit 1
-                '''
-            }
-        }
-    }
-
-    post {
-        always {
-            sh 'docker rm -f "$TEST_BOX" "$SMOKE_BOX" || true'
-            sh 'docker rmi "$TEST_IMAGE" "$IMAGE" || true'
         }
     }
 }
