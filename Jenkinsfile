@@ -26,7 +26,8 @@ pipeline {
                 withEnv(["http_proxy=${env.PROXY}", "https_proxy=${env.PROXY}"]) {
                     sh '''"$PY" -c "import urllib.request as u; u.urlretrieve('https://bootstrap.pypa.io/get-pip.py', '.venv/get-pip.py')" '''
                     sh '"$PY" .venv/get-pip.py --no-cache-dir'
-                    sh 'cd serveur && "$PY" -m pip install --no-cache-dir -e ".[test]"'
+                    // processeur de l'agent sans x86-64-v2 : NumPy 2.4 et plus ne s'y charge pas
+                    sh 'cd serveur && "$PY" -m pip install --no-cache-dir "numpy<2.4" -e ".[test]"'
                 }
             }
         }
