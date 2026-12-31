@@ -28,7 +28,11 @@ IMAGE_DEFAULTS: dict[str, Any] = {
     # moyennes / écarts-types ImageNet (les modèles partent d'un réseau pré-entraîné ImageNet)
     "mean": [0.485, 0.456, 0.406],
     "std": [0.229, 0.224, 0.225],
+    # filtre de redimensionnement ("bicubic" pour DeepFaune, comme son Resize torchvision)
+    "resample": "bilinear",
 }
+
+_RESAMPLE = {"bilinear": Image.BILINEAR, "bicubic": Image.BICUBIC}
 
 # formats acceptés (détectés par Pillow, pas par l'extension envoyée par le client)
 IMAGE_FORMATS = {"JPEG", "PNG", "WEBP", "BMP"}
@@ -59,7 +63,9 @@ def image_to_array(img: Image.Image, params: dict[str, Any] | None = None) -> np
     """Image RGB -> tableau float32 (3, H, W) normalisé, prêt pour le modèle."""
     p = {**IMAGE_DEFAULTS, **(params or {})}
     size = int(p["size"])
-    img = img.convert("RGB").resize((size, size), Image.BILINEAR)
+    if p["resample"] not in _RESAMPLE:
+        raise ValueError(f"filtre de redimensionnement inconnu : {p['resample']}")
+    img = img.convert("RGB").resize((size, size), _RESAMPLE[p["resample"]])
     arr = np.asarray(img, dtype=np.float32) / 255.0
     arr = (arr - np.asarray(p["mean"], dtype=np.float32)) / np.asarray(p["std"], dtype=np.float32)
     return np.ascontiguousarray(arr.transpose(2, 0, 1))

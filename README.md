@@ -36,7 +36,7 @@ Serveurmultimedia/
 │   │   ├── storage.py      conservation des médias où quelque chose a été détecté
 │   │   └── config.py       variables d'environnement, seuils
 │   ├── models/             <tâche>/model.onnx + meta.json (écrits par training/)
-│   ├── tests/              pytest (73 tests, dont bout en bout WebSocket -> faux serveur central)
+│   ├── tests/              pytest (147 tests, dont bout en bout WebSocket -> faux serveur central)
 │   │   └── acceptation/    tests d'acceptation Gherkin, un fichier par feature
 │   ├── tools/client.py     simule l'appli mobile
 │   ├── tools/fake_central.py  faux serveur Java pour développer seul
@@ -46,8 +46,14 @@ Serveurmultimedia/
 
 ## Démarrage rapide
 
-Seul le modèle de sons est entraîné ; ceux de fumée et de faune ne le sont pas
-encore. Le mode `--demo` remplace les modèles manquants par de
+Le modèle de sons est entraîné et fourni dans le dépôt. Les autres sont des
+modèles publics trop gros pour git, à installer une fois (voir training/README.md) :
+- fumée : `training/import_pyronear.py` (détecteur Pyronear YOLOv11s, 37 Mo, AGPL-3.0) ;
+- faune de métropole : `training/export_deepfaune.py` (DeepFaune 1.5, détecteur + classifieur, 40 espèces, 1,2 Go) ;
+- faune de Guyane : `training/export_speciesnet.py` (SpeciesNet 4.1 + MegaDetector v5, 430 espèces possibles
+  en Guyane, ~ 780 Mo, Apache-2.0 / MIT). Le serveur l'utilise pour les photos dont la position tombe en Guyane.
+
+Le mode `--demo` remplace les modèles manquants par de
 faux modèles déterministes : la même photo donne toujours la même réponse. On
 peut ainsi développer l'appli mobile et tester toute la chaîne dès maintenant.
 
@@ -96,11 +102,15 @@ variables d'environnement :
 | `CENTRAL_QUEUE_SIZE` | `1000` | résultats gardés si le serveur central est arrêté |
 | `MEDIA_MODELS_DIR` | `models` | dossier des modèles |
 | `MEDIA_STORAGE_DIR` | `storage` | médias conservés (à partager avec l'API) |
+| `MEDIA_ANNOTATE` | `1` | copie `<id>.annotated.jpg` avec les cadres dessinés, à côté de chaque photo conservée |
+| `MEDIA_HUMAN` | `1` | signale les personnes vues sur les photos analysées pour la faune (type `human`) |
 | `MEDIA_DEMO` | `0` | faux modèles pour les tâches non entraînées |
 | `TZ` | `Europe/Paris` (Docker) | fuseau des dates envoyées ; doit être le même que celui du serveur Java |
-| `MEDIA_SMOKE_REPORT` / `MEDIA_SMOKE_CONFIDENT` | `0.30` / `0.80` | seuils fumée |
+| `MEDIA_SMOKE_REPORT` / `MEDIA_SMOKE_CONFIDENT` | `0.20` / `0.50` | seuils fumée (réglés pour Pyronear, voir training/README.md) |
 | `MEDIA_FAUNA_REPORT` / `MEDIA_FAUNA_CONFIDENT` | `0.40` / `0.70` | seuils faune |
 | `MEDIA_SOUND_REPORT` / `MEDIA_SOUND_CONFIDENT` | `0.40` / `0.75` | seuils sons |
+| `MEDIA_COUP_DE_FEU_CONFIDENT` | `0.61` | seuil « sûr » des coups de feu, à la place de `MEDIA_SOUND_CONFIDENT` |
+| `MEDIA_HUMAN_REPORT` / `MEDIA_HUMAN_CONFIDENT` | `0.60` / `0.80` | seuils présence humaine |
 
 Les seuils décident du statut de chaque résultat :
 - en dessous de `REPORT` : `nothing`, rien n'est envoyé ni conservé ;
@@ -140,7 +150,7 @@ Les étapes communes sont dans `conftest.py`, le serveur et les faux modèles da
   envoie du JPEG pour les photos et du WAV pour les sons (format natif
   d'enregistrement PCM sur Android et iOS).
 - **API / front** : les analyses arrivent dans `measures`, sans module, avec
-  `type` = `smoke`, `fauna` ou `sound`. Leur `value` est un JSON à décoder
+  `type` = `smoke`, `fauna`, `sound` ou `human`. Leur `value` est un JSON à décoder
   (PROTOCOLE.md, section 2). Les règles d'alerte se codent côté API : niveau,
   période de chasse, coupe autorisée, espèce protégée, notifications. Pour
   afficher les images, l'API monte le même volume `media-storage` et sert

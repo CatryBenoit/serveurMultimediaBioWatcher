@@ -39,7 +39,9 @@ def main() -> None:
     labels = model.meta.labels
     default = DEFAULT_THRESHOLDS[args.task]
     thresholds = Thresholds(report=args.report if args.report is not None else default.report,
-                            confident=args.confident if args.confident is not None else default.confident)
+                            confident=args.confident if args.confident is not None else default.confident,
+                            # --confident s'applique à toutes les classes, sinon mêmes seuils que le serveur
+                            by_label={} if args.confident is not None else default.by_label)
     print(f"modèle {args.task} version {model.meta.version}, seuils {thresholds}")
 
     kind = TASK_MEDIA[args.task]

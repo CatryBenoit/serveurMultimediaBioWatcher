@@ -8,12 +8,14 @@ from typing import Any
 import numpy as np
 
 from . import preprocess as pp
-from .config import Thresholds
+from .config import HUMAN_TASK, Thresholds
 from .models import BACKGROUND, Classifier
 
 STATUS_DETECTED = "detected"    # confiance suffisante : l'API peut créer une alerte / observation
 STATUS_TO_VERIFY = "to_verify"  # confiance moyenne : historique ou validation par un garde
 STATUS_NOTHING = "nothing"      # rien de significatif : rien n'est envoyé ni conservé
+
+HUMAN_LABEL = "humain"
 
 
 @dataclass
@@ -27,11 +29,17 @@ class TaskResult:
     demo: bool = False
     # sons : début (en secondes) de la fenêtre où la détection est la plus forte
     offset_seconds: float | None = None
+    # images analysées par un détecteur : [x1, y1, x2, y2] en fractions de la largeur / hauteur
+    box: list[float] | None = None
+    # personne vue par le détecteur de faune : devient un résultat à part (person_result)
+    person: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
-        if d["offset_seconds"] is None:
-            del d["offset_seconds"]
+        del d["person"]
+        for optional in ("offset_seconds", "box"):
+            if d[optional] is None:
+                del d[optional]
         return d
 
 
@@ -52,8 +60,14 @@ def decode(kind: str, data: bytes) -> DecodedMedia:
     raise pp.MediaError(f"type de média inconnu: {kind}")
 
 
-def _decide(task: str, labels: list[str], scores: np.ndarray, thresholds: Thresholds) -> tuple[str, str | None, float]:
-    """Choisit la classe la plus probable hors `background` et lui applique les seuils."""
+def _decide(task: str, labels: list[str], scores: np.ndarray, thresholds: Thresholds,
+            verify_labels: frozenset[str] = frozenset()) -> tuple[str, str | None, float]:
+    """Choisit la classe la plus probable hors `background` et lui applique les seuils.
+
+    Les classes de `verify_labels` (meta.json) ne sont jamais « sûres » : par
+    exemple `chat`, car le modèle ne distingue pas le chat forestier du chat
+    domestique. Un garde doit confirmer.
+    """
     candidates = [i for i, name in enumerate(labels) if name != BACKGROUND]
     if not candidates:
         return STATUS_NOTHING, None, 0.0
@@ -61,7 +75,9 @@ def _decide(task: str, labels: list[str], scores: np.ndarray, thresholds: Thresh
     conf = float(scores[best])
     if conf < thresholds.report:
         return STATUS_NOTHING, None, conf
-    status = STATUS_DETECTED if conf >= thresholds.confident else STATUS_TO_VERIFY
+    status = STATUS_DETECTED if conf >= thresholds.confident_for(labels[best]) else STATUS_TO_VERIFY
+    if labels[best] in verify_labels:
+        status = STATUS_TO_VERIFY
     return status, labels[best], conf
 
 
@@ -73,10 +89,18 @@ def _top(labels: list[str], scores: np.ndarray, k: int = 3) -> list[dict[str, An
 def run_task(task: str, model: Classifier, media: DecodedMedia, thresholds: Thresholds) -> TaskResult:
     meta = model.meta
     offset = None
+    box = None
+    person = None
 
     if media.kind == "image":
-        batch = pp.image_to_array(media.image, meta.preprocess)[np.newaxis]
-        scores = model.predict(batch)[0]
+        predict_image = getattr(model, "predict_image", None)
+        if predict_image is not None:  # pipeline détecteur + classifieur : il lui faut l'image entière
+            scores, info = predict_image(media.image)
+            box = info.get("box")
+            person = info.get("person")
+        else:
+            batch = pp.image_to_array(media.image, meta.preprocess)[np.newaxis]
+            scores = model.predict(batch)[0]
     else:
         params = {**pp.AUDIO_DEFAULTS, **meta.preprocess}
         samples, rate = media.audio
@@ -93,7 +117,8 @@ def run_task(task: str, model: Classifier, media: DecodedMedia, thresholds: Thre
             best = max(non_bg, key=lambda i: scores[i])
             offset = round(starts[int(per_window[:, best].argmax())] / int(params["sample_rate"]), 2)
 
-    status, label, conf = _decide(task, meta.labels, scores, thresholds)
+    verify = frozenset(meta.extra.get("verify_labels", ()))
+    status, label, conf = _decide(task, meta.labels, scores, thresholds, verify)
     return TaskResult(
         task=task,
         status=status,
@@ -103,4 +128,27 @@ def run_task(task: str, model: Classifier, media: DecodedMedia, thresholds: Thre
         model_version=meta.version,
         demo=model.demo,
         offset_seconds=offset if status != STATUS_NOTHING else None,
+        box=box if status != STATUS_NOTHING else None,
+        person=person,
+    )
+
+
+def person_result(fauna: TaskResult, thresholds: Thresholds) -> TaskResult | None:
+    """Résultat `human` quand le détecteur de faune a vu une personne, sinon None.
+
+    Séparé de la faune : une photo peut montrer un animal et un humain, et
+    l'API n'applique pas les mêmes règles (intrusion, braconnage).
+    """
+    if fauna.person is None or fauna.person["confidence"] < thresholds.report:
+        return None
+    conf = round(float(fauna.person["confidence"]), 4)
+    return TaskResult(
+        task=HUMAN_TASK,
+        status=STATUS_DETECTED if conf >= thresholds.confident else STATUS_TO_VERIFY,
+        label=HUMAN_LABEL,
+        confidence=conf,
+        top=[{"label": HUMAN_LABEL, "confidence": conf}],
+        model_version=fauna.model_version,
+        demo=fauna.demo,
+        box=fauna.person["box"],
     )

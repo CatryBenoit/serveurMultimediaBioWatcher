@@ -30,3 +30,12 @@ class MediaStorage:
         tmp.write_bytes(data)
         tmp.replace(path)  # pas de fichier à moitié écrit visible par l'API
         return rel.as_posix()
+
+    def save_annotated(self, original: str, jpeg: bytes) -> str:
+        """Copie annotée rangée à côté de l'original : 2026/12/27/<id>.jpg -> 2026/12/27/<id>.annotated.jpg."""
+        rel = Path(original).with_suffix(".annotated.jpg")
+        path = self.root / rel
+        tmp = path.with_suffix(path.suffix + ".part")
+        tmp.write_bytes(jpeg)
+        tmp.replace(path)
+        return rel.as_posix()

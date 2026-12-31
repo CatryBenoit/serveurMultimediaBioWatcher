@@ -1,0 +1,632 @@
+taxon,rang,nom_scientifique,nom_francais,nom_anglais,taxref_id,guyane,source
+amphibia;;;;,class,Amphibia,Amphibiens,amphibian,914450,présent,taxref
+amphibia;anura;;;,order,Anura,Anoures,frogs,185939,présent,taxref
+amphibia;anura;bufonidae;;,family,Bufonidae,Bufonidés,bufonidae family,185951,présent,taxref
+amphibia;anura;bufonidae;rhinella;,genus,Rhinella,Rhinelle,rhinella species,444468,présent,taxref
+amphibia;anura;bufonidae;rhinella;marina,species,Rhinella marina,Crapaud bœuf,cane toad,444467,présent,taxref
+amphibia;anura;hylidae;;,family,Hylidae,Hylidés,hylidae species,185952,présent,taxref
+amphibia;anura;ranidae;;,family,Ranidae,Ranidés,true frogs,185954,présent,taxref
+aves;;;;,class,Aves,Oiseaux,bird,185961,présent,taxref
+aves;accipitriformes;;;,order,Accipitriformes,,accipitriformes order,819756,présent,taxref sans nom
+aves;accipitriformes;accipitridae;;,family,Accipitridae,,accipitridae family,186053,présent,taxref sans nom
+aves;accipitriformes;accipitridae;accipiter;,genus,Accipiter,,accipiter species,188728,présent,taxref sans nom
+aves;accipitriformes;accipitridae;accipiter;bicolor,species,Accipiter bicolor,Epervier bicolore,bicolored hawk,441604,présent,taxref
+aves;accipitriformes;accipitridae;busarellus;,genus,Busarellus,,busarellus species,440296,présent,taxref sans nom
+aves;accipitriformes;accipitridae;busarellus;nigricollis,species,Busarellus nigricollis,Buse à tête blanche,black-collared hawk,441695,présent,taxref
+aves;accipitriformes;accipitridae;buteo;,genus,Buteo,,buteo species,190128,présent,taxref sans nom
+aves;accipitriformes;accipitridae;buteo;nitidus,species,Buteo nitidus,Buse cendrée,gray-lined hawk,626245,présent,taxref
+aves;accipitriformes;accipitridae;buteo;platypterus,species,Buteo platypterus,Petite Buse,broad-winged hawk,441701,présent,taxref
+aves;accipitriformes;accipitridae;buteogallus;,genus,Buteogallus,,buteogallus species,440297,présent,taxref sans nom
+aves;accipitriformes;accipitridae;buteogallus;meridionalis,species,Buteogallus meridionalis,Buse roussâtre,savanna hawk,441704,présent,taxref
+aves;accipitriformes;accipitridae;buteogallus;schistaceus,species,Buteogallus schistaceus,Buse ardoisée,slate-colored hawk,720201,présent,taxref
+aves;accipitriformes;accipitridae;buteogallus;urubitinga,species,Buteogallus urubitinga,Buse urubu,great black hawk,441705,présent,taxref
+aves;accipitriformes;accipitridae;circus;,genus,Circus,,circus species,190851,présent,taxref sans nom
+aves;accipitriformes;accipitridae;elanus;,genus,Elanus,,elanus species,192082,présent,taxref sans nom
+aves;accipitriformes;accipitridae;elanus;leucurus,species,Elanus leucurus,Elanion à queue blanche,white-tailed kite,441889,présent,taxref
+aves;accipitriformes;accipitridae;geranoaetus;,genus,Geranoaetus,,geranoaetus species,720246,présent,taxref sans nom
+aves;accipitriformes;accipitridae;geranoaetus;albicaudatus,species,Geranoaetus albicaudatus,Buse à queue blanche,white-tailed hawk,720247,présent,taxref
+aves;accipitriformes;accipitridae;geranospiza;,genus,Geranospiza,,geranospiza species,440404,présent,taxref sans nom
+aves;accipitriformes;accipitridae;geranospiza;caerulescens,species,Geranospiza caerulescens,Buse échasse,crane hawk,441950,présent,taxref
+aves;accipitriformes;accipitridae;harpia;,genus,Harpia,,harpia species,440419,présent,taxref sans nom
+aves;accipitriformes;accipitridae;harpia;harpyja,species,Harpia harpyja,Harpie féroce,harpy eagle,441972,présent,taxref
+aves;accipitriformes;accipitridae;leucopternis;,genus,Leucopternis,,leucopternis species,440458,présent,taxref sans nom
+aves;accipitriformes;accipitridae;leucopternis;melanops,species,Leucopternis melanops,Buse à face noire,black-faced hawk,442035,présent,taxref
+aves;accipitriformes;accipitridae;milvus;,genus,Milvus,,milvus species,194785,,taxref sans nom
+aves;accipitriformes;accipitridae;morphnus;,genus,Morphnus,,morphnus species,440487,présent,taxref sans nom
+aves;accipitriformes;accipitridae;morphnus;guianensis,species,Morphnus guianensis,Harpie huppée,crested eagle,442085,présent,taxref
+aves;accipitriformes;accipitridae;pseudastur;,genus,Pseudastur,,pseudastur species,720288,présent,taxref sans nom
+aves;accipitriformes;accipitridae;pseudastur;albicollis,species,Pseudastur albicollis,Buse blanche,white hawk,720289,présent,taxref
+aves;accipitriformes;accipitridae;rostrhamus;,genus,Rostrhamus,,rostrhamus species,440599,présent,taxref sans nom
+aves;accipitriformes;accipitridae;rostrhamus;sociabilis,species,Rostrhamus sociabilis,Milan des marais,snail kite,442328,présent,taxref
+aves;accipitriformes;accipitridae;rupornis;,genus,Rupornis,,rupornis species,720293,présent,taxref sans nom
+aves;accipitriformes;accipitridae;rupornis;magnirostris,species,Rupornis magnirostris,Buse à gros bec,roadside hawk,720294,présent,taxref
+aves;accipitriformes;accipitridae;spizaetus;,genus,Spizaetus,,spizaetus species,440617,présent,taxref sans nom
+aves;accipitriformes;accipitridae;spizaetus;ornatus,species,Spizaetus ornatus,Aigle orné,ornate hawk-eagle,442361,présent,taxref
+aves;anseriformes;;;,order,Anseriformes,Canards,anseriformes order,185964,présent,taxref
+aves;anseriformes;anatidae;;,family,Anatidae,,anatidae family,185967,présent,taxref sans nom
+aves;anseriformes;anatidae;anas;,genus,Anas,,anas species,189130,présent,taxref sans nom
+aves;anseriformes;anatidae;anas;carolinensis,species,Anas carolinensis,Sarcelle à ailes vertes,green-winged teal,1961,occasionnel,taxref
+aves;anseriformes;anatidae;anas;platyrhynchos domesticus,species,Anas platyrhynchos domesticus,Canard domestique,domestic duck,,,manuel
+aves;anseriformes;anatidae;anser;,genus,Anser,,anser species,189224,,taxref sans nom
+aves;anseriformes;anatidae;anser;anser domesticus,species,Anser anser domesticus,Oie domestique,domestic goose,,,manuel
+aves;anseriformes;anatidae;aythya;,genus,Aythya,,aythya species,189690,présent,taxref sans nom
+aves;anseriformes;anatidae;aythya;affinis,species,Aythya affinis,Fuligule à tête noire,lesser scaup,199305,occasionnel,taxref
+aves;anseriformes;anatidae;cairina;,genus,Cairina,,cairina species,440300,présent,taxref sans nom
+aves;anseriformes;anatidae;cairina;moschata,species,Cairina moschata,Canard musqué,muscovy duck,441709,présent,taxref
+aves;anseriformes;anatidae;dendrocygna;,genus,Dendrocygna,,dendrocygna species,199216,présent,taxref sans nom
+aves;anseriformes;anatidae;dendrocygna;autumnalis,species,Dendrocygna autumnalis,Dendrocygne à ventre noir,black-bellied whistling-duck,441862,présent,taxref
+aves;anseriformes;anatidae;mareca;,genus,Mareca,,mareca species,836202,présent,taxref sans nom
+aves;anseriformes;anatidae;mareca;americana,species,Mareca americana,Canard à front blanc,american wigeon,1955,occasionnel,taxref
+aves;anseriformes;anatidae;neochen;,genus,Neochen,,neochen species,,,inconnu de taxref
+aves;anseriformes;anatidae;neochen;jubata,species,Neochen jubata,,orinoco goose,,,inconnu de taxref
+aves;anseriformes;anatidae;spatula;,genus,Spatula,,spatula species,836221,présent,taxref sans nom
+aves;anseriformes;anhimidae;;,family,Anhimidae,,anhimidae family,440204,présent,taxref sans nom
+aves;anseriformes;anhimidae;anhima;,genus,Anhima,,anhima species,440272,présent,taxref sans nom
+aves;anseriformes;anhimidae;anhima;cornuta,species,Anhima cornuta,Kamichi cornu,horned screamer,441641,disparu,taxref
+aves;caprimulgiformes;;;,order,Caprimulgiformes,Martinets,caprimulgiformes order,522787,présent,taxref
+aves;caprimulgiformes;apodidae;;,family,Apodidae,,apodidae family,185985,présent,taxref sans nom
+aves;caprimulgiformes;caprimulgidae;;,family,Caprimulgidae,,caprimulgidae family,186173,présent,taxref sans nom
+aves;caprimulgiformes;caprimulgidae;chordeiles;,genus,Chordeiles,,chordeiles species,199245,présent,taxref sans nom
+aves;caprimulgiformes;caprimulgidae;chordeiles;minor,species,Chordeiles minor,Engoulevent d'Amérique,common nighthawk,199396,,taxref
+aves;caprimulgiformes;caprimulgidae;hydropsalis;,genus,Hydropsalis,,hydropsalis species,440431,présent,taxref sans nom
+aves;caprimulgiformes;caprimulgidae;nyctidromus;,genus,Nyctidromus,,nyctidromus species,440519,présent,taxref sans nom
+aves;caprimulgiformes;caprimulgidae;nyctidromus;albicollis,species,Nyctidromus albicollis,Engoulevent pauraqué,pauraque,442150,présent,taxref
+aves;caprimulgiformes;trochilidae;;,family,Trochilidae,Colibris,trochilidae family,440207,présent,taxref
+aves;caprimulgiformes;trochilidae;phaethornis;,genus,Phaethornis,,phaethornis species,440546,présent,taxref sans nom
+aves;cathartiformes;;;,order,Cathartiformes,,cathartiformes order,,,inconnu de taxref
+aves;cathartiformes;cathartidae;;,family,Cathartidae,Vautours du nouveau monde,cathartidae family,522232,présent,taxref
+aves;cathartiformes;cathartidae;cathartes;,genus,Cathartes,,cathartes species,440311,présent,taxref sans nom
+aves;cathartiformes;cathartidae;cathartes;aura,species,Cathartes aura,Urubu à tête rouge,turkey vulture,441730,présent,taxref
+aves;cathartiformes;cathartidae;cathartes;burrovianus,species,Cathartes burrovianus,Urubu à tête jaune,lesser yellow-headed vulture,441731,présent,taxref
+aves;cathartiformes;cathartidae;cathartes;melambrotus,species,Cathartes melambrotus,Grand Urubu,greater yellow-headed vulture,441732,présent,taxref
+aves;cathartiformes;cathartidae;coragyps;,genus,Coragyps,,coragyps species,440342,présent,taxref sans nom
+aves;cathartiformes;cathartidae;coragyps;atratus,species,Coragyps atratus,Urubu noir,american black vulture,441816,présent,taxref
+aves;cathartiformes;cathartidae;sarcoramphus;,genus,Sarcoramphus,,sarcoramphus species,440604,présent,taxref sans nom
+aves;cathartiformes;cathartidae;sarcoramphus;papa,species,Sarcoramphus papa,Sarcoramphe roi,king vulture,442337,présent,taxref
+aves;charadriiformes;;;,order,Charadriiformes,,charadriiformes order,185992,présent,taxref sans nom
+aves;charadriiformes;charadriidae;;,family,Charadriidae,,charadriidae family,186000,présent,taxref sans nom
+aves;charadriiformes;charadriidae;charadrius;,genus,Charadrius,,charadrius species,190643,présent,taxref sans nom
+aves;charadriiformes;charadriidae;charadrius;vociferus,species,Charadrius vociferus,Gravelot kildir,killdeer,3144,occasionnel,taxref
+aves;charadriiformes;charadriidae;hoploxypterus;,genus,Hoploxypterus,,hoploxypterus species,,,inconnu de taxref
+aves;charadriiformes;charadriidae;hoploxypterus;cayanus,species,Hoploxypterus cayanus,Vanneau de Cayenne,pied lapwing,442502,présent,taxref
+aves;charadriiformes;charadriidae;pluvialis;,genus,Pluvialis,,pluvialis species,196463,présent,taxref sans nom
+aves;charadriiformes;charadriidae;vanellus;,genus,Vanellus,,vanellus species,198857,présent,taxref sans nom
+aves;charadriiformes;charadriidae;vanellus;chilensis,species,Vanellus chilensis,Vanneau téro,southern lapwing,442503,présent,taxref
+aves;charadriiformes;haematopodidae;;,family,Haematopodidae,,haematopodidae family,186004,présent,taxref sans nom
+aves;charadriiformes;haematopodidae;haematopus;,genus,Haematopus,,haematopus species,193023,présent,taxref sans nom
+aves;charadriiformes;jacanidae;;,family,Jacanidae,,jacanidae family,440215,présent,taxref sans nom
+aves;charadriiformes;jacanidae;jacana;,genus,Jacana,,jacana species,440445,présent,taxref sans nom
+aves;charadriiformes;jacanidae;jacana;jacana,species,Jacana jacana,Jacana noir,wattled jacana,442016,présent,taxref
+aves;charadriiformes;laridae;;,family,Laridae,Goélands,laridae family,186006,présent,taxref
+aves;charadriiformes;laridae;anous;,genus,Anous,,anous species,199236,présent,taxref sans nom
+aves;charadriiformes;laridae;anous;stolidus,species,Anous stolidus,Noddi brun,brown noddy,199379,présent,taxref
+aves;charadriiformes;laridae;chlidonias;,genus,Chlidonias,,chlidonias species,190717,présent,taxref sans nom
+aves;charadriiformes;laridae;larus;,genus,Larus,,larus species,193860,présent,taxref sans nom
+aves;charadriiformes;laridae;larus;fuscus,species,Larus fuscus,Goéland brun,lesser black-backed gull,3297,présent,taxref
+aves;charadriiformes;laridae;larus;ridibundus,species,Larus ridibundus,Mouette rieuse,black-headed gull,530157,présent,taxref
+aves;charadriiformes;recurvirostridae;;,family,Recurvirostridae,,recurvirostridae family,186008,présent,taxref sans nom
+aves;charadriiformes;recurvirostridae;himantopus;,genus,Himantopus,,himantopus species,193284,présent,taxref sans nom
+aves;charadriiformes;recurvirostridae;himantopus;mexicanus,species,Himantopus mexicanus,Échasse d'Amérique,black-necked stilt,441988,présent,taxref
+aves;charadriiformes;scolopacidae;;,family,Scolopacidae,Bécasses,scolopacidae family,186010,présent,taxref
+aves;charadriiformes;scolopacidae;actitis;,genus,Actitis,,actitis species,188807,présent,taxref sans nom
+aves;charadriiformes;scolopacidae;actitis;macularius,species,Actitis macularius,Chevalier grivelé,spotted sandpiper,459460,présent,taxref
+aves;charadriiformes;scolopacidae;bartramia;,genus,Bartramia,,bartramia species,189757,,taxref sans nom
+aves;charadriiformes;scolopacidae;bartramia;longicauda,species,Bartramia longicauda,Bartramie des champs,upland sandpiper,199360,présent,taxref
+aves;charadriiformes;scolopacidae;calidris;,genus,Calidris,,calidris species,190184,présent,taxref sans nom
+aves;charadriiformes;scolopacidae;calidris;melanotos,species,Calidris melanotos,Bécasseau tacheté,pectoral sandpiper,3226,présent,taxref
+aves;charadriiformes;scolopacidae;gallinago;,genus,Gallinago,,gallinago species,192691,présent,taxref sans nom
+aves;charadriiformes;scolopacidae;limnodromus;,genus,Limnodromus,,limnodromus species,194150,présent,taxref sans nom
+aves;charadriiformes;scolopacidae;numenius;,genus,Numenius,,numenius species,195290,présent,taxref sans nom
+aves;charadriiformes;scolopacidae;tringa;,genus,Tringa,,tringa species,198651,présent,taxref sans nom
+aves;charadriiformes;scolopacidae;tringa;flavipes,species,Tringa flavipes,Chevalier à pattes jaunes,lesser yellowlegs,2600,présent,taxref
+aves;ciconiiformes;;;,order,Ciconiiformes,,ciconiiformes order,522722,présent,taxref sans nom
+aves;ciconiiformes;ciconiidae;;,family,Ciconiidae,Cigognes,ciconiidae family,186021,présent,taxref
+aves;ciconiiformes;ciconiidae;ciconia;,genus,Ciconia,,ciconia species,190827,présent,taxref sans nom
+aves;ciconiiformes;ciconiidae;jabiru;,genus,Jabiru,,jabiru species,440443,présent,taxref sans nom
+aves;ciconiiformes;ciconiidae;jabiru;mycteria,species,Jabiru mycteria,Jabiru d'Amérique,jabiru,442014,présent,taxref
+aves;ciconiiformes;ciconiidae;mycteria;,genus,Mycteria,,mycteria species,440489,présent,taxref sans nom
+aves;ciconiiformes;ciconiidae;mycteria;americana,species,Mycteria americana,Tantale d'Amérique,wood stork,442089,présent,taxref
+aves;columbiformes;;;,order,Columbiformes,Columbiformes,columbiformes order,186073,présent,taxref
+aves;columbiformes;columbidae;;,family,Columbidae,,columbidae family,186076,présent,taxref sans nom
+aves;columbiformes;columbidae;claravis;,genus,Claravis,,claravis species,440328,présent,taxref sans nom
+aves;columbiformes;columbidae;claravis;pretiosa,species,Claravis pretiosa,Colombe bleutée,blue ground-dove,441777,présent,taxref
+aves;columbiformes;columbidae;columba;,genus,Columba,,columba species,191053,présent,taxref sans nom
+aves;columbiformes;columbidae;columba;livia,species,Columba livia,Pigeon biset,rock dove,3420,introduit,taxref
+aves;columbiformes;columbidae;columbina;,genus,Columbina,,columbina species,440336,présent,taxref sans nom
+aves;columbiformes;columbidae;columbina;minuta,species,Columbina minuta,Colombe pygmée,plain-breasted ground-dove,441799,présent,taxref
+aves;columbiformes;columbidae;columbina;passerina,species,Columbina passerina,Colombe à queue noire,common ground-dove,441800,présent,taxref
+aves;columbiformes;columbidae;columbina;talpacoti,species,Columbina talpacoti,Colombe rousse,ruddy ground-dove,441802,présent,taxref
+aves;columbiformes;columbidae;geotrygon;,genus,Geotrygon,,geotrygon species,440403,présent,taxref sans nom
+aves;columbiformes;columbidae;geotrygon;montana,species,Geotrygon montana,Colombe roux violet,ruddy quail-dove,441948,présent,taxref
+aves;columbiformes;columbidae;leptotila;,genus,Leptotila,,leptotila species,440457,présent,taxref sans nom
+aves;columbiformes;columbidae;leptotila;rufaxilla,species,Leptotila rufaxilla,Colombe à front gris,grey-fronted dove,442032,présent,taxref
+aves;columbiformes;columbidae;leptotila;verreauxi,species,Leptotila verreauxi,Colombe de Verreaux,white-tipped dove,442033,présent,taxref
+aves;columbiformes;columbidae;patagioenas;,genus,Patagioenas,,patagioenas species,627317,présent,taxref sans nom
+aves;columbiformes;columbidae;patagioenas;cayennensis,species,Patagioenas cayennensis,Pigeon rousset,pale-vented pigeon,459504,présent,taxref
+aves;columbiformes;columbidae;patagioenas;plumbea,species,Patagioenas plumbea,Pigeon plombé,plumbeous pigeon,459505,présent,taxref
+aves;columbiformes;columbidae;zenaida;,genus,Zenaida,,zenaida species,199243,présent,taxref sans nom
+aves;columbiformes;columbidae;zenaida;auriculata,species,Zenaida auriculata,Tourterelle oreillarde,eared dove,442532,présent,taxref
+aves;coraciiformes;;;,order,Coraciiformes,Guêpiers,coraciiformes order,186081,présent,taxref
+aves;coraciiformes;alcedinidae;;,family,Alcedinidae,,alcedinidae family,186084,présent,taxref sans nom
+aves;coraciiformes;alcedinidae;megaceryle;,genus,Megaceryle,,megaceryle species,440472,présent,taxref sans nom
+aves;coraciiformes;momotidae;;,family,Momotidae,,momotidae family,440218,présent,taxref sans nom
+aves;coraciiformes;momotidae;momotus;,genus,Momotus,,momotus species,440485,présent,taxref sans nom
+aves;coraciiformes;momotidae;momotus;momota,species,Momotus momota,Motmot houtouc,amazonian motmot,442083,présent,taxref
+aves;cuculiformes;;;,order,Cuculiformes,Coucous,cuculiformes order,186096,présent,taxref
+aves;cuculiformes;cuculidae;;,family,Cuculidae,,cuculidae family,186101,présent,taxref sans nom
+aves;cuculiformes;cuculidae;crotophaga;,genus,Crotophaga,,crotophaga species,440350,présent,taxref sans nom
+aves;cuculiformes;cuculidae;crotophaga;ani,species,Crotophaga ani,Ani à bec lisse,smooth-billed ani,441826,présent,taxref
+aves;cuculiformes;cuculidae;crotophaga;major,species,Crotophaga major,Ani des palétuviers,greater ani,441827,présent,taxref
+aves;cuculiformes;cuculidae;dromococcyx;,genus,Dromococcyx,,dromococcyx species,440373,présent,taxref sans nom
+aves;cuculiformes;cuculidae;dromococcyx;pavoninus,species,Dromococcyx pavoninus,Géocoucou pavonin,pavonine cuckoo,441876,présent,taxref
+aves;cuculiformes;cuculidae;piaya;,genus,Piaya,,piaya species,440555,présent,taxref sans nom
+aves;cuculiformes;cuculidae;piaya;cayana,species,Piaya cayana,Piaye écureuil,common squirrel-cuckoo,442219,présent,taxref
+aves;eurypygiformes;;;,order,Eurypygiformes,,eurypygiformes order,819780,présent,taxref sans nom
+aves;eurypygiformes;eurypygidae;;,family,Eurypygidae,,eurypygidae family,440228,présent,taxref sans nom
+aves;eurypygiformes;eurypygidae;eurypyga;,genus,Eurypyga,,eurypyga species,440390,présent,taxref sans nom
+aves;eurypygiformes;eurypygidae;eurypyga;helias,species,Eurypyga helias,Caurale soleil,sunbittern,441920,présent,taxref
+aves;falconiformes;;;,order,Falconiformes,Rapaces diurnes,falcon,186050,présent,taxref
+aves;falconiformes;falconidae;;,family,Falconidae,,falconidae family,186058,présent,taxref sans nom
+aves;falconiformes;falconidae;caracara;,genus,Caracara,,caracara species,440309,présent,taxref sans nom
+aves;falconiformes;falconidae;caracara;cheriway,species,Caracara cheriway,Caracara du Nord,crested caracara,528759,présent,taxref
+aves;falconiformes;falconidae;daptrius;,genus,Daptrius,,daptrius species,440364,présent,taxref sans nom
+aves;falconiformes;falconidae;daptrius;ater,species,Daptrius ater,Caracara noir,black caracara,441852,présent,taxref
+aves;falconiformes;falconidae;falco;,genus,Falco,,falco species,192519,présent,taxref sans nom
+aves;falconiformes;falconidae;falco;peregrinus,species,Falco peregrinus,Faucon pèlerin,peregrine falcon,2938,présent,taxref
+aves;falconiformes;falconidae;falco;tinnunculus,species,Falco tinnunculus,Faucon crécerelle,common kestrel,2669,occasionnel,taxref
+aves;falconiformes;falconidae;ibycter;,genus,Ibycter,,ibycter species,782566,présent,taxref sans nom
+aves;falconiformes;falconidae;ibycter;americanus,species,Ibycter americanus,Caracara à gorge rouge,red-throated caracara,459492,présent,taxref
+aves;falconiformes;falconidae;micrastur;,genus,Micrastur,,micrastur species,440478,présent,taxref sans nom
+aves;falconiformes;falconidae;micrastur;gilvicollis,species,Micrastur gilvicollis,Carnifex à gorge cendrée,lined forest-falcon,442069,présent,taxref
+aves;falconiformes;falconidae;micrastur;mirandollei,species,Micrastur mirandollei,Carnifex ardoisé,slaty-backed forest-falcon,442070,présent,taxref
+aves;falconiformes;falconidae;micrastur;ruficollis,species,Micrastur ruficollis,Carnifex barré,barred forest-falcon,442071,présent,taxref
+aves;falconiformes;falconidae;micrastur;semitorquatus,species,Micrastur semitorquatus,Carnifex à collier,collared forest-falcon,442072,présent,taxref
+aves;galliformes;;;,order,Galliformes,,galliformes order,185971,présent,taxref sans nom
+aves;galliformes;cracidae;;,family,Cracidae,,cracidae family,440225,présent,taxref sans nom
+aves;galliformes;cracidae;crax;,genus,Crax,,crax species,440349,présent,taxref sans nom
+aves;galliformes;cracidae;crax;alector,species,Crax alector,Hocco alector,black curassow,441825,présent,taxref
+aves;galliformes;cracidae;ortalis;,genus,Ortalis,,ortalis species,440527,présent,taxref sans nom
+aves;galliformes;cracidae;ortalis;motmot,species,Ortalis motmot,Ortalide motmot,little chachalaca,442160,présent,taxref
+aves;galliformes;cracidae;penelope;,genus,Penelope,,penelope species,440540,présent,taxref sans nom
+aves;galliformes;cracidae;penelope;marail,species,Penelope marail,Pénélope marail,marail guan,442190,présent,taxref
+aves;galliformes;cracidae;pipile;,genus,Pipile,,pipile species,440562,présent,taxref sans nom
+aves;galliformes;cracidae;pipile;cumanensis,species,Pipile cumanensis,Pénélope à gorge bleue,blue-throated piping-guan,442237,présent,taxref
+aves;galliformes;cracidae;pipile;pipile,species,Pipile pipile,,trinidad piping-guan,,,inconnu de taxref
+aves;galliformes;odontophoridae;;,family,Odontophoridae,,odontophoridae family,185977,présent,taxref sans nom
+aves;galliformes;odontophoridae;colinus;,genus,Colinus,,colinus species,191030,présent,taxref sans nom
+aves;galliformes;odontophoridae;colinus;cristatus,species,Colinus cristatus,Colin huppé,crested bobwhite,441788,présent,taxref
+aves;galliformes;odontophoridae;odontophorus;,genus,Odontophorus,,odontophorus species,440522,présent,taxref sans nom
+aves;galliformes;odontophoridae;odontophorus;gujanensis,species,Odontophorus gujanensis,Tocro de Guyane,marbled wood-quail,442153,présent,taxref
+aves;galliformes;phasianidae;;,family,Phasianidae,Tétras,phasianidae family,185979,,taxref
+aves;galliformes;phasianidae;gallus;,genus,Gallus,,gallus species,199706,,taxref sans nom
+aves;galliformes;phasianidae;gallus;gallus domesticus,species,Gallus gallus domesticus,Poule domestique,domestic chicken,,,manuel
+aves;gruiformes;;;,order,Gruiformes,Grues,gruiformes order,186059,présent,taxref
+aves;gruiformes;aramidae;;,family,Aramidae,,aramidae family,440226,présent,taxref sans nom
+aves;gruiformes;aramidae;aramus;,genus,Aramus,,aramus species,440279,présent,taxref sans nom
+aves;gruiformes;aramidae;aramus;guarauna,species,Aramus guarauna,Courlan brun,limpkin,441659,présent,taxref
+aves;gruiformes;psophiidae;;,family,Psophiidae,,psophiidae family,440231,présent,taxref sans nom
+aves;gruiformes;psophiidae;psophia;,genus,Psophia,,psophia species,440582,présent,taxref sans nom
+aves;gruiformes;psophiidae;psophia;crepitans,species,Psophia crepitans,Agami trompette,gray-winged trumpeter,442283,présent,taxref
+aves;gruiformes;rallidae;;,family,Rallidae,,rallidae family,186067,présent,taxref sans nom
+aves;gruiformes;rallidae;aramides;,genus,Aramides,,aramides species,440278,présent,taxref sans nom
+aves;gruiformes;rallidae;aramides;cajaneus,species,Aramides cajaneus,Râle de Cayenne,grey-necked wood-rail,782428,présent,taxref
+aves;gruiformes;rallidae;gallinula;,genus,Gallinula,,gallinula species,192692,présent,taxref sans nom
+aves;gruiformes;rallidae;gallinula;chloropus,species,Gallinula chloropus,Gallinule poule-d'eau,moorhen,3059,présent,taxref
+aves;gruiformes;rallidae;gallinula;galeata,species,Gallinula galeata,Gallinule d'Amérique,common gallinule,627293,présent,taxref
+aves;gruiformes;rallidae;porphyrio;,genus,Porphyrio,,porphyrio species,196593,présent,taxref sans nom
+aves;gruiformes;rallidae;porzana;,genus,Porzana,,porzana species,196606,présent,taxref sans nom
+aves;gruiformes;rallidae;rallus;,genus,Rallus,,rallus species,197027,présent,taxref sans nom
+aves;opisthocomiformes;;;,order,Opisthocomiformes,,opisthocomiformes order,819782,présent,taxref sans nom
+aves;opisthocomiformes;opisthocomidae;;,family,Opisthocomidae,,opisthocomidae family,440221,présent,taxref sans nom
+aves;opisthocomiformes;opisthocomidae;opisthocomus;,genus,Opisthocomus,,opisthocomus species,440524,présent,taxref sans nom
+aves;opisthocomiformes;opisthocomidae;opisthocomus;hoazin,species,Opisthocomus hoazin,Hoazin huppé,hoatzin,442155,présent,taxref
+aves;passeriformes;;;,order,Passeriformes,Passereaux,passeriformes order,186103,présent,taxref
+aves;passeriformes;cardinalidae;;,family,Cardinalidae,,cardinalidae family,186128,présent,taxref sans nom
+aves;passeriformes;cardinalidae;piranga;,genus,Piranga,,piranga species,199282,présent,taxref sans nom
+aves;passeriformes;cardinalidae;piranga;rubra,species,Piranga rubra,Tangara vermillon,summer tanager,199533,présent,taxref
+aves;passeriformes;corvidae;;,family,Corvidae,Corbeaux,corvidae family,186107,présent,taxref
+aves;passeriformes;corvidae;cyanocorax;,genus,Cyanocorax,,cyanocorax species,440356,présent,taxref sans nom
+aves;passeriformes;corvidae;cyanocorax;cayanus,species,Cyanocorax cayanus,Geai de Cayenne,cayenne jay,441840,subendémique,taxref
+aves;passeriformes;cotingidae;;,family,Cotingidae,,cotingidae family,826947,présent,taxref sans nom
+aves;passeriformes;emberizidae;;,family,Emberizidae,Bruants,emberizidae family,186129,présent,taxref
+aves;passeriformes;formicariidae;;,family,Formicariidae,,formicariidae family,440238,présent,taxref sans nom
+aves;passeriformes;formicariidae;formicarius;,genus,Formicarius,,formicarius species,440393,présent,taxref sans nom
+aves;passeriformes;formicariidae;formicarius;analis,species,Formicarius analis,Tétéma coq-de-bois,black-faced antthrush,441925,présent,taxref
+aves;passeriformes;formicariidae;formicarius;colma,species,Formicarius colma,Tétéma colma,rufous-capped antthrush,441926,présent,taxref
+aves;passeriformes;fringillidae;;,family,Fringillidae,Pinsons,fringillidae family,186130,présent,taxref
+aves;passeriformes;furnariidae;;,family,Furnariidae,,furnariidae family,440237,présent,taxref sans nom
+aves;passeriformes;furnariidae;campylorhamphus;,genus,Campylorhamphus,,campylorhamphus species,440306,présent,taxref sans nom
+aves;passeriformes;furnariidae;dendrocincla;,genus,Dendrocincla,,dendrocincla species,440367,présent,taxref sans nom
+aves;passeriformes;furnariidae;dendrocincla;fuliginosa,species,Dendrocincla fuliginosa,Grimpar enfumé,plain-brown woodcreeper,441856,présent,taxref
+aves;passeriformes;furnariidae;dendroplex;,genus,Dendroplex,,dendroplex species,720235,présent,taxref sans nom
+aves;passeriformes;furnariidae;dendroplex;picus,species,Dendroplex picus,Grimpar talapiot,straight-billed woodcreeper,720236,présent,taxref
+aves;passeriformes;furnariidae;mazaria;,genus,Mazaria,,mazaria species,886197,présent,taxref sans nom
+aves;passeriformes;furnariidae;pseudocolaptes;,genus,Pseudocolaptes,,pseudocolaptes species,,,inconnu de taxref
+aves;passeriformes;furnariidae;pseudocolaptes;boissonneauii,species,Pseudocolaptes boissonneauii,,streaked tuftedcheek,,,inconnu de taxref
+aves;passeriformes;furnariidae;synallaxis;,genus,Synallaxis,,synallaxis species,440626,présent,taxref sans nom
+aves;passeriformes;furnariidae;xiphorhynchus;,genus,Xiphorhynchus,,xiphorhynchus species,440666,présent,taxref sans nom
+aves;passeriformes;grallariidae;;,family,Grallariidae,,grallariidae family,826943,présent,taxref sans nom
+aves;passeriformes;grallariidae;grallaria;,genus,Grallaria,,grallaria species,440408,présent,taxref sans nom
+aves;passeriformes;grallariidae;grallaria;varia,species,Grallaria varia,Grallaire roi,variegated antpitta,441957,présent,taxref
+aves;passeriformes;grallariidae;hylopezus;,genus,Hylopezus,,hylopezus species,440434,présent,taxref sans nom
+aves;passeriformes;grallariidae;hylopezus;macularius,species,Hylopezus macularius,Grallaire tachetée,spotted antpitta,441994,présent,taxref
+aves;passeriformes;grallariidae;myrmothera;,genus,Myrmothera,,myrmothera species,440501,présent,taxref sans nom
+aves;passeriformes;grallariidae;myrmothera;campanisona,species,Myrmothera campanisona,Grallaire grand-beffroi,thrush-like antpitta,442114,présent,taxref
+aves;passeriformes;hirundinidae;;,family,Hirundinidae,Hirondelles,hirundinidae family,186135,présent,taxref
+aves;passeriformes;hirundinidae;hirundo;,genus,Hirundo,,hirundo species,193310,présent,taxref sans nom
+aves;passeriformes;hirundinidae;hirundo;rustica,species,Hirundo rustica,Hirondelle rustique,barn swallow,3696,présent,taxref
+aves;passeriformes;icteridae;;,family,Icteridae,,icteridae family,186131,présent,taxref sans nom
+aves;passeriformes;icteridae;cacicus;,genus,Cacicus,,cacicus species,440298,présent,taxref sans nom
+aves;passeriformes;icteridae;cacicus;cela,species,Cacicus cela,Cassique cul-jaune,yellow-rumped cacique,441706,présent,taxref
+aves;passeriformes;icteridae;icterus;,genus,Icterus,,icterus species,199290,présent,taxref sans nom
+aves;passeriformes;icteridae;leistes;,genus,Leistes,,leistes species,,,inconnu de taxref
+aves;passeriformes;icteridae;molothrus;,genus,Molothrus,,molothrus species,199287,présent,taxref sans nom
+aves;passeriformes;icteridae;molothrus;bonariensis,species,Molothrus bonariensis,Vacher luisant,shiny cowbird,442082,présent,taxref
+aves;passeriformes;icteridae;molothrus;oryzivorus,species,Molothrus oryzivorus,Vacher géant,giant cowbird,459498,présent,taxref
+aves;passeriformes;icteridae;psarocolius;,genus,Psarocolius,,psarocolius species,440579,présent,taxref sans nom
+aves;passeriformes;icteridae;psarocolius;decumanus,species,Psarocolius decumanus,Cassique huppé,crested oropendola,442278,présent,taxref
+aves;passeriformes;icteridae;quiscalus;,genus,Quiscalus,,quiscalus species,199288,présent,taxref sans nom
+aves;passeriformes;icteridae;sturnella;,genus,Sturnella,,sturnella species,440624,présent,taxref sans nom
+aves;passeriformes;icteridae;sturnella;magna,species,Sturnella magna,Sturnelle des prés,eastern meadowlark,442391,présent,taxref
+aves;passeriformes;mimidae;;,family,Mimidae,,mimidae family,186157,présent,taxref sans nom
+aves;passeriformes;mimidae;mimus;,genus,Mimus,,mimus species,199257,présent,taxref sans nom
+aves;passeriformes;mimidae;mimus;gilvus,species,Mimus gilvus,Moqueur des savanes,tropical mockingbird,442078,présent,taxref
+aves;passeriformes;motacillidae;;,family,Motacillidae,,motacillidae family,186145,présent,taxref sans nom
+aves;passeriformes;motacillidae;anthus;,genus,Anthus,,anthus species,189257,présent,taxref sans nom
+aves;passeriformes;motacillidae;motacilla;,genus,Motacilla,,motacilla species,194916,présent,taxref sans nom
+aves;passeriformes;muscicapidae;;,family,Muscicapidae,Fauvettes,muscicapidae family,186137,présent,taxref
+aves;passeriformes;muscicapidae;oenanthe;,genus,Oenanthe,Œnanthe,oenanthe species,195386,,taxref
+aves;passeriformes;parulidae;;,family,Parulidae,,parulidae family,186132,présent,taxref sans nom
+aves;passeriformes;parulidae;geothlypis;,genus,Geothlypis,,geothlypis species,199285,présent,taxref sans nom
+aves;passeriformes;parulidae;parkesia;,genus,Parkesia,,parkesia species,626164,présent,taxref sans nom
+aves;passeriformes;parulidae;parkesia;noveboracensis,species,Parkesia noveboracensis,Paruline des ruisseaux,northern waterthrush,626165,présent,taxref
+aves;passeriformes;parulidae;setophaga;,genus,Setophaga,,setophaga species,197628,présent,taxref sans nom
+aves;passeriformes;parulidae;setophaga;ruticilla,species,Setophaga ruticilla,Paruline flamboyante,american redstart,4636,présent,taxref
+aves;passeriformes;passerellidae;;,family,Passerellidae,,passerellidae family,885989,présent,taxref sans nom
+aves;passeriformes;passerellidae;ammodramus;,genus,Ammodramus,,ammodramus species,199274,présent,taxref sans nom
+aves;passeriformes;passerellidae;arremon;,genus,Arremon,,arremon species,440282,présent,taxref sans nom
+aves;passeriformes;passerellidae;arremon;taciturnus,species,Arremon taciturnus,Tohi silencieux,pectoral sparrow,441667,présent,taxref
+aves;passeriformes;passerellidae;zonotrichia;,genus,Zonotrichia,,zonotrichia species,199277,présent,taxref sans nom
+aves;passeriformes;passerellidae;zonotrichia;capensis,species,Zonotrichia capensis,Bruant chingolo,rufous-collared sparrow,442535,présent,taxref
+aves;passeriformes;passeridae;;,family,Passeridae,,passeridae family,186146,présent,taxref sans nom
+aves;passeriformes;passeridae;passer;,genus,Passer,,passer species,195872,présent,taxref sans nom
+aves;passeriformes;passeridae;passer;domesticus,species,Passer domesticus,Moineau domestique,house sparrow,4525,introduit,taxref
+aves;passeriformes;thamnophilidae;;,family,Thamnophilidae,,thamnophilidae family,440240,présent,taxref sans nom
+aves;passeriformes;thamnophilidae;gymnopithys;,genus,Gymnopithys,,gymnopithys species,440414,présent,taxref sans nom
+aves;passeriformes;thamnophilidae;myrmoborus;,genus,Myrmoborus,,myrmoborus species,440499,présent,taxref sans nom
+aves;passeriformes;thamnophilidae;myrmoborus;leucophrys,species,Myrmoborus leucophrys,Alapi à sourcils blancs,white-browed antbird,442112,présent,taxref
+aves;passeriformes;thamnophilidae;taraba;,genus,Taraba,,taraba species,440631,présent,taxref sans nom
+aves;passeriformes;thamnophilidae;taraba;major,species,Taraba major,Grand Batara,great antshrike,442417,présent,taxref
+aves;passeriformes;thamnophilidae;thamnophilus;,genus,Thamnophilus,,thamnophilus species,440638,présent,taxref sans nom
+aves;passeriformes;thraupidae;;,family,Thraupidae,Tangaras,thraupidae family,186133,présent,taxref
+aves;passeriformes;thraupidae;islerothraupis;,genus,Islerothraupis,,islerothraupis species,,,inconnu de taxref
+aves;passeriformes;thraupidae;islerothraupis;cristata,species,Islerothraupis cristata,Tangara à huppe rouge,flame-crested tanager,442403,présent,taxref
+aves;passeriformes;thraupidae;saltator;,genus,Saltator,,saltator species,440603,présent,taxref sans nom
+aves;passeriformes;thraupidae;sicalis;,genus,Sicalis,,sicalis species,440614,présent,taxref sans nom
+aves;passeriformes;thraupidae;sicalis;luteola,species,Sicalis luteola,Sicale des savanes,grassland yellow finch,442358,présent,taxref
+aves;passeriformes;troglodytidae;;,family,Troglodytidae,,troglodytidae family,186122,présent,taxref sans nom
+aves;passeriformes;troglodytidae;pheugopedius;,genus,Pheugopedius,,pheugopedius species,720286,présent,taxref sans nom
+aves;passeriformes;troglodytidae;troglodytes;,genus,Troglodytes,,troglodytes species,198695,présent,taxref sans nom
+aves;passeriformes;troglodytidae;troglodytes;aedon,species,Troglodytes aedon,Troglodyte familier,house wren,442472,présent,taxref
+aves;passeriformes;turdidae;;,family,Turdidae,Merles,turdidae family,186139,présent,taxref
+aves;passeriformes;turdidae;catharus;,genus,Catharus,,catharus species,190399,présent,taxref sans nom
+aves;passeriformes;turdidae;catharus;minimus,species,Catharus minimus,Grive à joues grises,gray-cheeked thrush,4106,,taxref
+aves;passeriformes;turdidae;turdus;,genus,Turdus,,turdus species,198744,présent,taxref sans nom
+aves;passeriformes;turdidae;turdus;albicollis,species,Turdus albicollis,Merle à col blanc,white-necked thrush,442480,présent,taxref
+aves;passeriformes;turdidae;turdus;fumigatus,species,Turdus fumigatus,Merle cacao,cocoa thrush,442481,présent,taxref
+aves;passeriformes;turdidae;turdus;leucomelas,species,Turdus leucomelas,Merle leucomèle,pale-breasted thrush,442483,présent,taxref
+aves;passeriformes;turdidae;turdus;nudigenis,species,Turdus nudigenis,Merle à lunettes,bare-eyed robin,442484,présent,taxref
+aves;passeriformes;tyrannidae;;,family,Tyrannidae,,tyrannidae family,186163,présent,taxref sans nom
+aves;passeriformes;tyrannidae;corythopis;,genus,Corythopis,,corythopis species,440345,présent,taxref sans nom
+aves;passeriformes;tyrannidae;corythopis;torquatus,species,Corythopis torquatus,Corythopis à collier,ringed antpipit,459476,présent,taxref
+aves;passeriformes;tyrannidae;elaenia;,genus,Elaenia,,elaenia species,440374,présent,taxref sans nom
+aves;passeriformes;tyrannidae;fluvicola;,genus,Fluvicola,,fluvicola species,440392,présent,taxref sans nom
+aves;passeriformes;tyrannidae;myiarchus;,genus,Myiarchus,,myiarchus species,440491,présent,taxref sans nom
+aves;passeriformes;tyrannidae;pitangus;,genus,Pitangus,,pitangus species,440565,présent,taxref sans nom
+aves;passeriformes;tyrannidae;pitangus;sulphuratus,species,Pitangus sulphuratus,Tyran quiquivi,great kiskadee,442245,présent,taxref
+aves;passeriformes;tyrannidae;tyrannus;,genus,Tyrannus,,tyrannus species,440657,présent,taxref sans nom
+aves;pelecaniformes;;;,order,Pelecaniformes,,pelecaniformes order,522722,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;;,family,Ardeidae,Hérons,ardeidae family,186019,présent,taxref
+aves;pelecaniformes;ardeidae;ardea;,genus,Ardea,,ardea species,189420,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;ardea;alba,species,Ardea alba,Grande Aigrette,great white egret,2504,présent,taxref
+aves;pelecaniformes;ardeidae;ardea;cocoi,species,Ardea cocoi,Héron cocoi,cocoi heron,441666,présent,taxref
+aves;pelecaniformes;ardeidae;ardea;herodias,species,Ardea herodias,Grand Héron,great blue heron,199333,,taxref
+aves;pelecaniformes;ardeidae;botaurus;,genus,Botaurus,,botaurus species,189973,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;bubulcus;,genus,Bubulcus,,bubulcus species,190090,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;bubulcus;ibis,species,Bubulcus ibis,Héron garde-boeufs,cattle egret,2489,présent,taxref
+aves;pelecaniformes;ardeidae;butorides;,genus,Butorides,,butorides species,199224,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;cochlearius;,genus,Cochlearius,,cochlearius species,440331,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;cochlearius;cochlearius,species,Cochlearius cochlearius,Savacou huppé,boat-billed heron,441784,présent,taxref
+aves;pelecaniformes;ardeidae;egretta;,genus,Egretta,,egretta species,192065,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;egretta;caerulea,species,Egretta caerulea,Aigrette bleue,little blue heron,199330,présent,taxref
+aves;pelecaniformes;ardeidae;egretta;thula,species,Egretta thula,Aigrette neigeuse,snowy egret,199332,présent,taxref
+aves;pelecaniformes;ardeidae;egretta;tricolor,species,Egretta tricolor,Aigrette tricolore,tricolored heron,199331,présent,taxref
+aves;pelecaniformes;ardeidae;ixobrychus;,genus,Ixobrychus,,ixobrychus species,193662,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;ixobrychus;exilis,species,Ixobrychus exilis,Petit Blongios,least bittern,199325,présent,taxref
+aves;pelecaniformes;ardeidae;nyctanassa;,genus,Nyctanassa,,nyctanassa species,440517,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;nyctanassa;violacea,species,Nyctanassa violacea,Bihoreau violacé,yellow-crowned night-heron,442143,présent,taxref
+aves;pelecaniformes;ardeidae;nycticorax;,genus,Nycticorax,,nycticorax species,195302,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;nycticorax;nycticorax,species,Nycticorax nycticorax,Bihoreau gris,black-crowned night-heron,2481,présent,taxref
+aves;pelecaniformes;ardeidae;pilherodius;,genus,Pilherodius,,pilherodius species,440558,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;pilherodius;pileatus,species,Pilherodius pileatus,Héron coiffé,capped heron,442232,présent,taxref
+aves;pelecaniformes;ardeidae;tigrisoma;,genus,Tigrisoma,,tigrisoma species,440644,présent,taxref sans nom
+aves;pelecaniformes;ardeidae;tigrisoma;lineatum,species,Tigrisoma lineatum,Onoré rayé,rufescent tiger-heron,442445,présent,taxref
+aves;pelecaniformes;pelecanidae;;,family,Pelecanidae,,pelecanidae family,186023,présent,taxref sans nom
+aves;pelecaniformes;pelecanidae;pelecanus;,genus,Pelecanus,,pelecanus species,195906,présent,taxref sans nom
+aves;pelecaniformes;pelecanidae;pelecanus;occidentalis,species,Pelecanus occidentalis,Zozo fou,brown pelican,442189,occasionnel,taxref
+aves;pelecaniformes;threskiornithidae;;,family,Threskiornithidae,Ibis,threskiornithidae family,186027,présent,taxref
+aves;pelecaniformes;threskiornithidae;eudocimus;,genus,Eudocimus,,eudocimus species,440381,présent,taxref sans nom
+aves;pelecaniformes;threskiornithidae;mesembrinibis;,genus,Mesembrinibis,,mesembrinibis species,440477,présent,taxref sans nom
+aves;pelecaniformes;threskiornithidae;mesembrinibis;cayennensis,species,Mesembrinibis cayennensis,Ibis vert,green ibis,442068,présent,taxref
+aves;pelecaniformes;threskiornithidae;theristicus;,genus,Theristicus,,theristicus species,440639,présent,taxref sans nom
+aves;pelecaniformes;threskiornithidae;theristicus;caudatus,species,Theristicus caudatus,,buff-necked ibis,442436,présent,taxref sans nom
+aves;piciformes;;;,order,Piciformes,Pics,piciformes order,186165,présent,taxref
+aves;piciformes;bucconidae;;,family,Bucconidae,,bucconidae family,440254,présent,taxref sans nom
+aves;piciformes;bucconidae;monasa;,genus,Monasa,,monasa species,440486,présent,taxref sans nom
+aves;piciformes;bucconidae;monasa;atra,species,Monasa atra,Barbacou noir,black nunbird,442084,présent,taxref
+aves;piciformes;galbulidae;;,family,Galbulidae,,galbulidae family,440256,présent,taxref sans nom
+aves;piciformes;galbulidae;jacamerops;,genus,Jacamerops,,jacamerops species,440444,présent,taxref sans nom
+aves;piciformes;galbulidae;jacamerops;aureus,species,Jacamerops aureus,Grand Jacamar,great jacamar,459493,présent,taxref
+aves;piciformes;picidae;;,family,Picidae,,picidae family,186168,présent,taxref sans nom
+aves;piciformes;picidae;campephilus;,genus,Campephilus,,campephilus species,440303,présent,taxref sans nom
+aves;piciformes;picidae;campephilus;melanoleucos,species,Campephilus melanoleucos,Pic de Malherbe,crimson-crested woodpecker,441712,présent,taxref
+aves;piciformes;picidae;campephilus;rubricollis,species,Campephilus rubricollis,Pic à cou rouge,red-necked woodpecker,441713,présent,taxref
+aves;piciformes;picidae;celeus;,genus,Celeus,,celeus species,440312,présent,taxref sans nom
+aves;piciformes;picidae;celeus;elegans,species,Celeus elegans,Pic mordoré,chestnut woodpecker,441735,présent,taxref
+aves;piciformes;picidae;colaptes;,genus,Colaptes,,colaptes species,440333,présent,taxref sans nom
+aves;piciformes;picidae;dryocopus;,genus,Dryocopus,,dryocopus species,191973,présent,taxref sans nom
+aves;piciformes;picidae;hylatomus;,genus,Hylatomus,,hylatomus species,,,inconnu de taxref
+aves;piciformes;picidae;melanerpes;,genus,Melanerpes,,melanerpes species,440475,présent,taxref sans nom
+aves;piciformes;ramphastidae;;,family,Ramphastidae,,ramphastidae family,440260,présent,taxref sans nom
+aves;piciformes;ramphastidae;pteroglossus;,genus,Pteroglossus,,pteroglossus species,440583,présent,taxref sans nom
+aves;piciformes;ramphastidae;ramphastos;,genus,Ramphastos,,ramphastos species,440589,présent,taxref sans nom
+aves;piciformes;ramphastidae;ramphastos;toco,species,Ramphastos toco,Toucan toco,toco toucan,442310,présent,taxref
+aves;piciformes;ramphastidae;ramphastos;tucanus,species,Ramphastos tucanus,Toucan à bec rouge,red-billed toucan,442311,présent,taxref
+aves;piciformes;ramphastidae;ramphastos;vitellinus,species,Ramphastos vitellinus,Toucan vitellin,channel-billed toucan,442312,présent,taxref
+aves;piciformes;ramphastidae;selenidera;,genus,Selenidera,,selenidera species,440612,présent,taxref sans nom
+aves;podicipediformes;;;,order,Podicipediformes,,podicipediformes order,,,inconnu de taxref
+aves;podicipediformes;podicipedidae;;,family,Podicipedidae,Grèbes,podicipedidae family,351923,présent,taxref
+aves;podicipediformes;podicipedidae;podilymbus;,genus,Podilymbus,,podilymbus species,196475,présent,taxref sans nom
+aves;podicipediformes;podicipedidae;podilymbus;podiceps,species,Podilymbus podiceps,Grèbe à bec bigarré,pied-billed grebe,982,présent,taxref
+aves;podicipediformes;podicipedidae;tachybaptus;,genus,Tachybaptus,,tachybaptus species,198176,présent,taxref sans nom
+aves;procellariiformes;;;,order,Procellariiformes,Pétrels tempêtes,procellariiformes order,522723,présent,taxref
+aves;procellariiformes;procellariidae;;,family,Procellariidae,,procellariidae family,186042,présent,taxref sans nom
+aves;procellariiformes;procellariidae;ardenna;,genus,Ardenna,,ardenna species,778902,présent,taxref sans nom
+aves;psittaciformes;;;,order,Psittaciformes,Perroquets,psittaciformes order,253478,présent,taxref
+aves;psittaciformes;psittacidae;;,family,Psittacidae,,psittacidae family,186079,présent,taxref sans nom
+aves;psittaciformes;psittacidae;amazona;,genus,Amazona,,amazona species,418427,présent,taxref sans nom
+aves;psittaciformes;psittacidae;amazona;farinosa,species,Amazona farinosa,Amazone poudrée,mealy parrot,441632,présent,taxref
+aves;strigiformes;;;,order,Strigiformes,Rapaces nocturnes (Chouettes,owl,186170,présent,taxref
+aves;strigiformes;strigidae;;,family,Strigidae,,strigidae family,186176,présent,taxref sans nom
+aves;strigiformes;strigidae;asio;,genus,Asio,,asio species,189535,présent,taxref sans nom
+aves;strigiformes;strigidae;asio;flammeus,species,Asio flammeus,Hibou des marais,short-eared owl,3525,occasionnel,taxref
+aves;strigiformes;strigidae;athene;,genus,Athene,,athene species,189601,présent,taxref sans nom
+aves;strigiformes;strigidae;athene;cunicularia,species,Athene cunicularia,Chevêche des terriers,burrowing owl,441672,présent,taxref
+aves;strigiformes;strigidae;bubo;,genus,Bubo,,bubo species,190088,présent,taxref sans nom
+aves;strigiformes;strigidae;bubo;virginianus,species,Bubo virginianus,Grand-duc de Virginie,great horned owl,441691,présent,taxref
+aves;strigiformes;strigidae;glaucidium;,genus,Glaucidium,,glaucidium species,192800,présent,taxref sans nom
+aves;strigiformes;strigidae;megascops;,genus,Megascops,,megascops species,782453,présent,taxref sans nom
+aves;strigiformes;tytonidae;;,family,Tytonidae,,tytonidae family,186178,présent,taxref sans nom
+aves;strigiformes;tytonidae;tyto;,genus,Tyto,,tyto species,198779,présent,taxref sans nom
+aves;strigiformes;tytonidae;tyto;alba,species,Tyto alba,Effraie des clochers,common barn owl,3482,présent,taxref
+aves;struthioniformes;;;,order,Struthioniformes,,struthioniformes order,,,inconnu de taxref
+aves;struthioniformes;tinamidae;;,family,Tinamidae,,tinamidae family,440263,présent,taxref sans nom
+aves;struthioniformes;tinamidae;crypturellus;,genus,Crypturellus,,crypturellus species,440351,présent,taxref sans nom
+aves;struthioniformes;tinamidae;crypturellus;cinereus,species,Crypturellus cinereus,Tinamou cendré,cinereous tinamou,441829,présent,taxref
+aves;struthioniformes;tinamidae;crypturellus;erythropus,species,Crypturellus erythropus,Tinamou à pieds rouges,red-legged tinamou,441830,présent,taxref
+aves;struthioniformes;tinamidae;crypturellus;soui,species,Crypturellus soui,Tinamou soui,little tinamou,441831,présent,taxref
+aves;struthioniformes;tinamidae;crypturellus;undulatus,species,Crypturellus undulatus,Tinamou vermiculé,undulated tinamou,441832,présent,taxref
+aves;struthioniformes;tinamidae;crypturellus;variegatus,species,Crypturellus variegatus,Tinamou varié,variegated tinamou,441833,présent,taxref
+aves;struthioniformes;tinamidae;tinamus;,genus,Tinamus,,tinamus species,440645,présent,taxref sans nom
+aves;struthioniformes;tinamidae;tinamus;major,species,Tinamus major,Grand Tinamou,great tinamou,442446,présent,taxref
+aves;suliformes;;;,order,Suliformes,,suliformes order,522722,présent,taxref sans nom
+aves;suliformes;anhingidae;;,family,Anhingidae,Anhingas,anhingidae family,440249,présent,taxref
+aves;suliformes;anhingidae;anhinga;,genus,Anhinga,,anhinga species,440273,présent,taxref sans nom
+aves;suliformes;anhingidae;anhinga;anhinga,species,Anhinga anhinga,Anhinga d'Amérique,anhinga,441642,présent,taxref
+aves;suliformes;phalacrocoracidae;;,family,Phalacrocoracidae,Cormorans,phalacrocoracidae family,186047,présent,taxref
+aves;suliformes;phalacrocoracidae;nannopterum;,genus,Nannopterum,,nannopterum species,,,inconnu de taxref
+aves;suliformes;phalacrocoracidae;phalacrocorax;,genus,Phalacrocorax,,phalacrocorax species,196055,présent,taxref sans nom
+mammalia;;;;,class,Mammalia,Mammifères,mammal,186206,présent,taxref
+mammalia;artiodactyla;;;,order,Artiodactyla,Artiodactyles,artiodactyla order,,,manuel
+mammalia;artiodactyla;bovidae;;,family,Bovidae,Bisons,bovidae family,186209,,taxref
+mammalia;artiodactyla;bovidae;bos;,genus,Bos,,bos species,199695,,taxref sans nom
+mammalia;artiodactyla;bovidae;bos;taurus,species,Bos taurus,Boeuf domestique,domestic cattle,199727,absent,taxref
+mammalia;artiodactyla;bovidae;capra;,genus,Capra,,capra species,190318,,taxref sans nom
+mammalia;artiodactyla;bovidae;capra;aegagrus hircus,species,Capra aegagrus hircus,Chèvre domestique,domestic goat,,,manuel
+mammalia;artiodactyla;bovidae;ovis;,genus,Ovis,,ovis species,195602,,taxref sans nom
+mammalia;artiodactyla;bovidae;ovis;aries,species,Ovis aries,Mouton domestique,domestic sheep,199754,absent,taxref
+mammalia;artiodactyla;cervidae;;,family,Cervidae,Cerfs,cervidae family,186210,présent,taxref
+mammalia;artiodactyla;cervidae;mazama;,genus,Mazama,,mazama species,443502,présent,taxref sans nom
+mammalia;artiodactyla;cervidae;mazama;americana,species,Mazama americana,Biche rouge,red brocket,443613,présent,taxref
+mammalia;artiodactyla;cervidae;mazama;nemorivaga,species,Mazama nemorivaga,Daguet gris,amazonian brown brocket,1028364,présent,taxref
+mammalia;artiodactyla;cervidae;odocoileus;,genus,Odocoileus,,odocoileus species,195353,présent,taxref sans nom
+mammalia;artiodactyla;cervidae;odocoileus;virginianus,species,Odocoileus virginianus,Cerf de Virginie,white-tailed deer,645125,mentionné par erreur,taxref
+mammalia;artiodactyla;suidae;;,family,Suidae,Sangliers,suidae family,186211,,taxref
+mammalia;artiodactyla;suidae;sus;,genus,Sus,,sus species,198103,,taxref sans nom
+mammalia;artiodactyla;suidae;sus;domesticus,species,Sus domesticus,Cochon domestique,domestic pig,199770,absent,taxref
+mammalia;artiodactyla;tayassuidae;;,family,Tayassuidae,Pécaris,peccary family,443481,présent,taxref
+mammalia;artiodactyla;tayassuidae;dicotyles;,genus,Dicotyles,,dicotyles species,443504,présent,taxref sans nom
+mammalia;artiodactyla;tayassuidae;dicotyles;tajacu,species,Dicotyles tajacu,Pécari à collier,collared peccary,443615,présent,taxref
+mammalia;artiodactyla;tayassuidae;pecari;,genus,Pecari,,pecari species,443503,présent,taxref sans nom
+mammalia;artiodactyla;tayassuidae;tayassu;,genus,Tayassu,,tayassu species,443504,présent,taxref sans nom
+mammalia;artiodactyla;tayassuidae;tayassu;pecari,species,Tayassu pecari,Pécari à lèvres blanches,white-lipped peccary,443616,présent,taxref
+mammalia;carnivora;;;,order,Carnivora,Carnivores,carnivorous mammal,186212,présent,manuel
+mammalia;carnivora;canidae;;,family,Canidae,Loups,canine family,186214,présent,taxref
+mammalia;carnivora;canidae;canis;,genus,Canis,,canis species,190299,,taxref sans nom
+mammalia;carnivora;canidae;canis;familiaris,species,Canis familiaris,Chien,domestic dog,162663,domestique,taxref
+mammalia;carnivora;canidae;cerdocyon;,genus,Cerdocyon,,cerdocyon species,443814,présent,taxref sans nom
+mammalia;carnivora;canidae;cerdocyon;thous,species,Cerdocyon thous,Renard crabier,crab-eating fox,443815,présent,taxref
+mammalia;carnivora;canidae;speothos;,genus,Speothos,,speothos species,443506,présent,taxref sans nom
+mammalia;carnivora;canidae;speothos;venaticus,species,Speothos venaticus,Chien des buissons,bush dog,443618,présent,taxref
+mammalia;carnivora;felidae;;,family,Felidae,Chats,cat family,186221,présent,taxref
+mammalia;carnivora;felidae;felis;,genus,Felis,,felis species,192539,,taxref sans nom
+mammalia;carnivora;felidae;felis;catus,species,Felis catus,Chat domestique,domestic cat,60595,absent,taxref
+mammalia;carnivora;felidae;herpailurus;,genus,Herpailurus,,herpailurus species,443507,présent,taxref sans nom
+mammalia;carnivora;felidae;herpailurus;yagouaroundi,species,Herpailurus yagouaroundi,Jaguarondi,jaguarundi,443619,présent,taxref
+mammalia;carnivora;felidae;leopardus;,genus,Leopardus,,leopardus species,443508,présent,taxref sans nom
+mammalia;carnivora;felidae;leopardus;pardalis,species,Leopardus pardalis,Ocelot,ocelot,443620,présent,taxref
+mammalia;carnivora;felidae;leopardus;tigrinus,species,Leopardus tigrinus,Oncille,northern tiger cat,443621,présent,taxref
+mammalia;carnivora;felidae;leopardus;wiedii,species,Leopardus wiedii,Margay,margay,443622,présent,taxref
+mammalia;carnivora;felidae;panthera;,genus,Panthera,,panthera species,199710,présent,taxref sans nom
+mammalia;carnivora;felidae;panthera;onca,species,Panthera onca,Jaguar,jaguar,443623,présent,taxref
+mammalia;carnivora;felidae;puma;,genus,Puma,,puma species,443509,présent,taxref sans nom
+mammalia;carnivora;felidae;puma;concolor,species,Puma concolor,Puma,puma,443624,présent,taxref
+mammalia;carnivora;mustelidae;;,family,Mustelidae,Belettes,weasel family,186215,présent,taxref
+mammalia;carnivora;mustelidae;eira;,genus,Eira,,eira species,443510,présent,taxref sans nom
+mammalia;carnivora;mustelidae;eira;barbara,species,Eira barbara,Tayra,tayra,443625,présent,taxref
+mammalia;carnivora;mustelidae;galictis;,genus,Galictis,,galictis species,443511,présent,taxref sans nom
+mammalia;carnivora;mustelidae;galictis;vittata,species,Galictis vittata,Grison,greater grison,443626,présent,taxref
+mammalia;carnivora;mustelidae;lontra;,genus,Lontra,,lontra species,443512,présent,taxref sans nom
+mammalia;carnivora;mustelidae;lontra;longicaudis,species,Lontra longicaudis,Loutre à longue queue,neotropical otter,443627,présent,taxref
+mammalia;carnivora;mustelidae;pteronura;,genus,Pteronura,,pteronura species,443513,présent,taxref sans nom
+mammalia;carnivora;mustelidae;pteronura;brasiliensis,species,Pteronura brasiliensis,Loutre géante,giant otter,443628,présent,taxref
+mammalia;carnivora;procyonidae;;,family,Procyonidae,Ratons laveurs,procyonidae family,186218,présent,taxref
+mammalia;carnivora;procyonidae;bassaricyon;,genus,Bassaricyon,,bassaricyon species,,,inconnu de taxref
+mammalia;carnivora;procyonidae;bassaricyon;alleni,species,Bassaricyon alleni,,eastern lowland olingo,,,inconnu de taxref
+mammalia;carnivora;procyonidae;nasua;,genus,Nasua,,nasua species,443514,présent,taxref sans nom
+mammalia;carnivora;procyonidae;nasua;nasua,species,Nasua nasua,Coati roux,south american coati,443629,présent,taxref
+mammalia;carnivora;procyonidae;potos;,genus,Potos,,potos species,443515,présent,taxref sans nom
+mammalia;carnivora;procyonidae;potos;flavus,species,Potos flavus,Kinkajou,kinkajou,443630,présent,taxref
+mammalia;carnivora;procyonidae;procyon;,genus,Procyon,,procyon species,196666,présent,taxref sans nom
+mammalia;carnivora;procyonidae;procyon;cancrivorus,species,Procyon cancrivorus,Raton crabier,crab-eating raccoon,443631,présent,taxref
+mammalia;chiroptera;;;,order,Chiroptera,Chiroptères,bat,186233,présent,manuel
+mammalia;chiroptera;phyllostomidae;;,family,Phyllostomidae,,phyllostomidae family,443486,présent,taxref sans nom
+mammalia;chiroptera;phyllostomidae;trachops;,genus,Trachops,,trachops species,443611,présent,taxref sans nom
+mammalia;chiroptera;phyllostomidae;trachops;cirrhosus,species,Trachops cirrhosus,Trachope verruqueux,fringe-lipped bat,443709,présent,taxref
+mammalia;chiroptera;vespertilionidae;;,family,Vespertilionidae,,vespertilionidae family,186239,présent,taxref sans nom
+mammalia;chiroptera;vespertilionidae;myotis;,genus,Myotis,,myotis species,195005,présent,taxref sans nom
+mammalia;cingulata;;;,order,Cingulata,Cingulés,cingulata order,899332,présent,manuel
+mammalia;cingulata;chlamyphoridae;;,family,Chlamyphoridae,,chlamyphoridae family,899333,présent,taxref sans nom
+mammalia;cingulata;chlamyphoridae;cabassous;,genus,Cabassous,,cabassous species,443586,présent,taxref sans nom
+mammalia;cingulata;chlamyphoridae;cabassous;unicinctus,species,Cabassous unicinctus,Tatou à queue nue,southern naked-tailed armadillo,443801,présent,taxref
+mammalia;cingulata;chlamyphoridae;euphractus;,genus,Euphractus,,euphractus species,655095,douteux,taxref sans nom
+mammalia;cingulata;chlamyphoridae;euphractus;sexcinctus,species,Euphractus sexcinctus,Tatou à six bandes,yellow armadillo,655096,douteux,taxref
+mammalia;cingulata;chlamyphoridae;priodontes;,genus,Priodontes,,priodontes species,443588,présent,taxref sans nom
+mammalia;cingulata;chlamyphoridae;priodontes;maximus,species,Priodontes maximus,Tatou géant,giant armadillo,443804,présent,taxref
+mammalia;cingulata;dasypodidae;;,family,Dasypodidae,Tatous,armadillo family,443499,présent,taxref
+mammalia;cingulata;dasypodidae;dasypus;,genus,Dasypus,,dasypus species,443587,présent,taxref sans nom
+mammalia;cingulata;dasypodidae;dasypus;kappleri,species,Dasypus kappleri,Tatou blanc,greater long-nosed armadillo,443802,présent,taxref
+mammalia;cingulata;dasypodidae;dasypus;novemcinctus,species,Dasypus novemcinctus,Tatou à neuf bandes,nine-banded armadillo,443803,présent,taxref
+mammalia;didelphimorphia;;;,order,Didelphimorphia,Didelphimorphes,didelphimorphia order,714904,présent,manuel
+mammalia;didelphimorphia;didelphidae;;,family,Didelphidae,Opposums,possum family,443488,présent,taxref
+mammalia;didelphimorphia;didelphidae;caluromys;,genus,Caluromys,,caluromys species,443545,présent,taxref sans nom
+mammalia;didelphimorphia;didelphidae;caluromys;philander,species,Caluromys philander,Grand Opossum laineux arboricole,bare-tailed woolly opossum,443744,présent,taxref
+mammalia;didelphimorphia;didelphidae;chironectes;,genus,Chironectes,,chironectes species,443546,présent,taxref sans nom
+mammalia;didelphimorphia;didelphidae;chironectes;minimus,species,Chironectes minimus,Opossum aquatique,water opossum,443745,présent,taxref
+mammalia;didelphimorphia;didelphidae;didelphis;,genus,Didelphis,,didelphis species,443547,présent,taxref sans nom
+mammalia;didelphimorphia;didelphidae;didelphis;imperfecta,species,Didelphis imperfecta,Pian à oreilles blanches,guianan white-eared opossum,459649,subendémique,taxref
+mammalia;didelphimorphia;didelphidae;didelphis;marsupialis,species,Didelphis marsupialis,Pian à oreilles noires,common opossum,443747,présent,taxref
+mammalia;didelphimorphia;didelphidae;gracilinanus;,genus,Gracilinanus,,gracilinanus species,443548,présent,taxref sans nom
+mammalia;didelphimorphia;didelphidae;marmosa;,genus,Marmosa,,marmosa species,443549,présent,taxref sans nom
+mammalia;didelphimorphia;didelphidae;marmosa;demerarae,species,Marmosa demerarae,Petit Opossum laineux arboricole,woolly mouse opossum,726687,présent,taxref
+mammalia;didelphimorphia;didelphidae;marmosops;,genus,Marmosops,,marmosops species,443550,présent,taxref sans nom
+mammalia;didelphimorphia;didelphidae;metachirus;,genus,Metachirus,,metachirus species,443551,présent,taxref sans nom
+mammalia;didelphimorphia;didelphidae;metachirus;nudicaudatus,species,Metachirus nudicaudatus,Quatre-yeux brun,brown four-eyed opossum,626321,présent,taxref
+mammalia;didelphimorphia;didelphidae;philander;,genus,Philander,,philander species,655272,présent,taxref sans nom
+mammalia;didelphimorphia;didelphidae;philander;opossum,species,Philander opossum,Quatre-yeux gris,gray four-eyed opossum,443755,présent,taxref
+mammalia;lagomorpha;;;,order,Lagomorpha,Lagomorphes,lagomorpha order,186244,,taxref
+mammalia;lagomorpha;leporidae;;,family,Leporidae,,rabbit and hare family,186245,,taxref sans nom
+mammalia;lagomorpha;leporidae;sylvilagus;,genus,Sylvilagus,,sylvilagus species,198115,,taxref sans nom
+mammalia;lagomorpha;leporidae;sylvilagus;brasiliensis,species,Sylvilagus brasiliensis,Tapeti,common tapeti,655097,douteux,manuel
+mammalia;perissodactyla;;;,order,Perissodactyla,Périssodactyles,perissodactyla order,186247,présent,taxref
+mammalia;perissodactyla;equidae;;,family,Equidae,Équidés,equidae family,186248,,manuel
+mammalia;perissodactyla;equidae;equus;,genus,Equus,,equus species,192259,,taxref sans nom
+mammalia;perissodactyla;equidae;equus;asinus,species,Equus asinus,Ane domestique,domestic donkey,199739,absent,taxref
+mammalia;perissodactyla;equidae;equus;caballus,species,Equus caballus,Cheval domestique,domestic horse,60976,domestique,taxref
+mammalia;perissodactyla;equidae;equus;mulus,species,Equus mulus,Mulet,domestic mule,,,manuel
+mammalia;perissodactyla;tapiridae;;,family,Tapiridae,,tapiridae family,443489,présent,taxref sans nom
+mammalia;perissodactyla;tapiridae;tapirus;,genus,Tapirus,,tapirus species,655393,présent,taxref sans nom
+mammalia;perissodactyla;tapiridae;tapirus;terrestris,species,Tapirus terrestris,Tapir terrestre,lowland tapir,443756,présent,taxref
+mammalia;pilosa;;;,order,Pilosa,Paresseux et fourmiliers,pilosa order,899341,présent,manuel
+mammalia;pilosa;cyclopedidae;;,family,Cyclopedidae,,cyclopedidae family,899344,présent,taxref sans nom
+mammalia;pilosa;cyclopedidae;cyclopes;,genus,Cyclopes,,cyclopes species,443590,présent,taxref sans nom
+mammalia;pilosa;cyclopedidae;cyclopes;didactylus,species,Cyclopes didactylus,Myrmidon,silky anteater,443806,présent,taxref
+mammalia;pilosa;megalonychidae;;,family,Megalonychidae,Paresseux didactyles,two-toed sloth family,443500,présent,taxref
+mammalia;pilosa;megalonychidae;choloepus;,genus,Choloepus,,choloepus species,443589,présent,taxref sans nom
+mammalia;pilosa;megalonychidae;choloepus;didactylus,species,Choloepus didactylus,Paresseux à deux doigts,linné's two-toed sloth,443805,présent,taxref
+mammalia;pilosa;myrmecophagidae;;,family,Myrmecophagidae,,anteater family,443501,présent,taxref sans nom
+mammalia;pilosa;myrmecophagidae;myrmecophaga;,genus,Myrmecophaga,,myrmecophaga species,443591,présent,taxref sans nom
+mammalia;pilosa;myrmecophagidae;myrmecophaga;tridactyla,species,Myrmecophaga tridactyla,Fourmilier géant,giant anteater,443807,présent,taxref
+mammalia;pilosa;myrmecophagidae;tamandua;,genus,Tamandua,,tamandua species,443592,présent,taxref sans nom
+mammalia;pilosa;myrmecophagidae;tamandua;tetradactyla,species,Tamandua tetradactyla,Fourmilier à collier,southern tamandua,443808,présent,taxref
+mammalia;primates;;;,order,Primates,Primates,primate,186249,présent,manuel (TAXREF : Primates (singes))
+mammalia;primates;atelidae;;,family,Atelidae,,atelidae family,926158,présent,taxref sans nom
+mammalia;primates;atelidae;alouatta;,genus,Alouatta,,alouatta species,443557,présent,taxref sans nom
+mammalia;primates;atelidae;alouatta;juara,species,Alouatta juara,,juruá red howler monkey,,,inconnu de taxref
+mammalia;primates;atelidae;alouatta;seniculus,species,Alouatta seniculus,Hurleur roux,colombian red howler monkey,528747,subendémique,taxref
+mammalia;primates;atelidae;ateles;,genus,Ateles,,ateles species,443558,présent,taxref sans nom
+mammalia;primates;atelidae;lagothrix;,genus,Lagothrix,,lagothrix species,,,inconnu de taxref
+mammalia;primates;callitrichidae;;,family,Callitrichidae,,callitrichidae family,443490,présent,taxref sans nom
+mammalia;primates;callitrichidae;leontocebus;,genus,Leontocebus,,leontocebus species,,,inconnu de taxref
+mammalia;primates;callitrichidae;leontocebus;fuscicollis,species,Leontocebus fuscicollis,,saddleback tamarin,,,inconnu de taxref
+mammalia;primates;callitrichidae;saguinus;,genus,Saguinus,,saguinus species,443556,présent,taxref sans nom
+mammalia;primates;cebidae;;,family,Cebidae,,cebidae family,443491,présent,taxref sans nom
+mammalia;primates;cebidae;saimiri;,genus,Saimiri,,saimiri species,443562,présent,taxref sans nom
+mammalia;primates;cebidae;saimiri;sciureus,species,Saimiri sciureus,Saïmiri écureuil,common squirrel monkey,443764,présent,taxref
+mammalia;primates;cebidae;sapajus;,genus,Sapajus,,sapajus species,785955,présent,taxref sans nom
+mammalia;primates;cebidae;sapajus;apella,species,Sapajus apella,Sapaju,brown capuchin,785956,présent,taxref
+mammalia;primates;hominidae;;,family,Hominidae,,hominidae family,815094,présent,taxref sans nom
+mammalia;rodentia;;;,order,Rodentia,Rongeurs,rodent,186251,présent,taxref
+mammalia;rodentia;caviidae;;,family,Caviidae,,cavy family,655572,présent,taxref sans nom
+mammalia;rodentia;caviidae;cavia;,genus,Cavia,,cavia species,655574,,taxref sans nom
+mammalia;rodentia;caviidae;cavia;aperea,species,Cavia aperea,,brazilian guinea pig,655575,douteux,taxref sans nom
+mammalia;rodentia;caviidae;hydrochoerus;,genus,Hydrochoerus,,hydrochoerus species,538383,présent,taxref sans nom
+mammalia;rodentia;caviidae;hydrochoerus;hydrochaeris,species,Hydrochoerus hydrochaeris,Cabiaï,capybara,459551,présent,taxref
+mammalia;rodentia;cricetidae;;,family,Cricetidae,,cricetidae family,655502,présent,taxref sans nom
+mammalia;rodentia;cricetidae;euryoryzomys;,genus,Euryoryzomys,,euryoryzomys species,655504,présent,taxref sans nom
+mammalia;rodentia;cricetidae;hylaeamys;,genus,Hylaeamys,,hylaeamys species,593782,présent,taxref sans nom
+mammalia;rodentia;cricetidae;hylaeamys;megacephalus,species,Hylaeamys megacephalus,Souris terrestre à grosse tête,azara's broad-headed oryzomys,459553,présent,taxref
+mammalia;rodentia;cricetidae;neacomys;,genus,Neacomys,,neacomys species,443575,présent,taxref sans nom
+mammalia;rodentia;cricetidae;oecomys;,genus,Oecomys,,oecomys species,443578,présent,taxref sans nom
+mammalia;rodentia;cricetidae;oecomys;bicolor,species,Oecomys bicolor,Souris arboricole bicolore,bicolored arboreal rice rat,443782,présent,taxref
+mammalia;rodentia;cricetidae;rhipidomys;,genus,Rhipidomys,,rhipidomys species,443581,présent,taxref sans nom
+mammalia;rodentia;cricetidae;sigmodon;,genus,Sigmodon,,sigmodon species,655552,présent,taxref sans nom
+mammalia;rodentia;cuniculidae;;,family,Cuniculidae,,cuniculidae family,714977,présent,taxref sans nom
+mammalia;rodentia;cuniculidae;cuniculus;,genus,Cuniculus,,cuniculus species,443837,présent,taxref sans nom
+mammalia;rodentia;cuniculidae;cuniculus;paca,species,Cuniculus paca,Pac,spotted paca,443838,présent,taxref
+mammalia;rodentia;dasyproctidae;;,family,Dasyproctidae,,dasyproctidae family,443493,présent,taxref sans nom
+mammalia;rodentia;dasyproctidae;dasyprocta;,genus,Dasyprocta,,dasyprocta species,443564,présent,taxref sans nom
+mammalia;rodentia;dasyproctidae;dasyprocta;leporina,species,Dasyprocta leporina,Agouti doré,red-rumped agouti,443766,subendémique,taxref
+mammalia;rodentia;dasyproctidae;myoprocta;,genus,Myoprocta,,myoprocta species,443565,présent,taxref sans nom
+mammalia;rodentia;dasyproctidae;myoprocta;acouchy,species,Myoprocta acouchy,Acouchi,red acouchi,443767,subendémique,taxref
+mammalia;rodentia;echimyidae;;,family,Echimyidae,,spiny rat family,443494,présent,taxref sans nom
+mammalia;rodentia;echimyidae;isothrix;,genus,Isothrix,,isothrix species,443567,présent,taxref sans nom
+mammalia;rodentia;echimyidae;mesomys;,genus,Mesomys,,mesomys species,443569,présent,taxref sans nom
+mammalia;rodentia;echimyidae;proechimys;,genus,Proechimys,,proechimys species,443570,présent,taxref sans nom
+mammalia;rodentia;echimyidae;proechimys;cuvieri,species,Proechimys cuvieri,Rat épineux terrestre de Cuvier,cuvier's spiny rat,443772,subendémique,taxref
+mammalia;rodentia;echimyidae;proechimys;guyannensis,species,Proechimys guyannensis,Rat épineux terrestre des Guyanes,cayenne spiny rat,443773,subendémique,taxref
+mammalia;rodentia;erethizontidae;;,family,Erethizontidae,,new world porcupine family,443495,présent,taxref sans nom
+mammalia;rodentia;erethizontidae;coendou;,genus,Coendou,,coendou species,443571,présent,taxref sans nom
+mammalia;rodentia;erethizontidae;coendou;prehensilis,species,Coendou prehensilis,Porc-épic arboricole,brazilian porcupine,1017792,présent,taxref
+mammalia;rodentia;muridae;;,family,Muridae,Souris,muridae family,186259,présent,taxref
+mammalia;rodentia;muridae;mus;,genus,Mus,,mus species,194935,présent,taxref sans nom
+mammalia;rodentia;muridae;mus;musculus,species,Mus musculus,Souris grise,house mouse,61568,introduit envahissant,taxref
+mammalia;rodentia;muridae;rattus;,genus,Rattus,,rattus species,197057,présent,taxref sans nom
+mammalia;rodentia;muridae;rattus;norvegicus,species,Rattus norvegicus,Rat surmulot,brown rat,61585,introduit envahissant,taxref
+mammalia;rodentia;muridae;rattus;rattus,species,Rattus rattus,Rat noir,house rat,61587,introduit envahissant,taxref
+mammalia;rodentia;sciuridae;;,family,Sciuridae,Écureuils,sciuridae family,655482,présent,taxref
+mammalia;rodentia;sciuridae;guerlinguetus;,genus,Guerlinguetus,,guerlinguetus species,811345,présent,taxref sans nom
+mammalia;rodentia;sciuridae;guerlinguetus;brasiliensis,species,Guerlinguetus brasiliensis,,brazilian squirrel,,,inconnu de taxref
+mammalia;rodentia;sciuridae;sciurus;,genus,Sciurus,,sciurus species,197486,absent,taxref sans nom
+mammalia;rodentia;sciuridae;sciurus;aestuans,species,Sciurus aestuans,Ecureuil des Guyanes,guianan squirrel,655494,présent,taxref
+reptilia;;;;,class,Reptilia,Reptiles,reptile,,,manuel
+reptilia;crocodylia;;;,order,Crocodylia,Crocodiliens,crocodylia order,418448,présent,taxref
+reptilia;crocodylia;alligatoridae;;,family,Alligatoridae,,alligatoridae family,443856,présent,taxref sans nom
+reptilia;crocodylia;alligatoridae;caiman;,genus,Caiman,,caiman,443871,présent,taxref sans nom
+reptilia;crocodylia;alligatoridae;paleosuchus;,genus,Paleosuchus,,dwarf caimans,443934,présent,taxref sans nom
+reptilia;squamata;;;,order,Squamata,Squamates,lizards and snakes,186278,présent,taxref
+reptilia;squamata;colubridae;;,family,Colubridae,Colubridés,colubridae family,186292,présent,taxref
+reptilia;squamata;gekkonidae;;,family,Gekkonidae,Gekkonidés,gekkonidae family,922141,présent,taxref
+reptilia;squamata;iguanidae;;,family,Iguanidae,Iguanes,iguanidae family,348410,présent,taxref
+reptilia;squamata;iguanidae;iguana;,genus,Iguana,,iguana species,350704,présent,taxref sans nom
+reptilia;squamata;iguanidae;iguana;iguana,species,Iguana iguana,Iguane commun,common green iguana,350756,présent,taxref
+reptilia;squamata;scincidae;;,family,Scincidae,Scincidés,scincidae family,186287,présent,taxref
+reptilia;squamata;teiidae;;,family,Teiidae,,teiidae family,348406,présent,taxref sans nom
+reptilia;squamata;teiidae;ameiva;,genus,Ameiva,,ameiva species,350699,présent,taxref sans nom
+reptilia;squamata;teiidae;ameiva;ameiva,species,Ameiva ameiva,Ameive commun (L'),giant ameiva,444004,présent,taxref
+reptilia;squamata;teiidae;tupinambis;,genus,Tupinambis,,tupinambis species,443964,présent,taxref sans nom
+reptilia;squamata;teiidae;tupinambis;teguixin,species,Tupinambis teguixin,Téju teguixin (Le),black tegu,444013,présent,taxref
+reptilia;testudines;;;,order,Testudines,Tortues,turtle order,186266,présent,taxref
+reptilia;testudines;testudinidae;;,family,Testudinidae,Testudinidés,tortoise family,186275,présent,taxref
+reptilia;testudines;testudinidae;chelonoidis;,genus,Chelonoidis,,giant land tortoise species,350701,présent,taxref sans nom
+reptilia;testudines;testudinidae;chelonoidis;denticulatus,species,Chelonoidis denticulatus,Tortue denticulée (La),yellow-footed tortoise,808590,présent,taxref

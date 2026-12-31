@@ -15,6 +15,10 @@ from pathlib import Path
 # (models/<tâche>/model.onnx) et à un "type" envoyé au serveur de centralisation.
 TASKS = ("smoke", "fauna", "sound")
 
+# Présence humaine : pas une tâche à demander, mais un résultat (et un "type"
+# envoyé au serveur central) ajouté quand le détecteur de faune voit une personne.
+HUMAN_TASK = "human"
+
 # Tâches lancées quand le client ne précise rien, selon le type de média.
 DEFAULT_TASKS = {
     "image": ("smoke", "fauna"),
@@ -36,19 +40,34 @@ class Thresholds:
     - en dessous de `report` : rien n'est signalé (la détection est ignorée) ;
     - entre `report` et `confident` : statut "to_verify" (historique / à valider) ;
     - au-dessus de `confident` : statut "detected" (l'API peut déclencher une alerte).
+
+    `by_label` remplace `confident` pour certaines classes seulement.
     """
 
     report: float
     confident: float
+    by_label: dict[str, float] = field(default_factory=dict)
+
+    def confident_for(self, label: str) -> float:
+        return self.by_label.get(label, self.confident)
 
 
 DEFAULT_THRESHOLDS = {
-    # fumée à 40 % -> enregistrée dans l'historique, pas d'alerte ; 88 % -> alerte
-    "smoke": Thresholds(report=0.30, confident=0.80),
+    # fumée à 40 % -> enregistrée dans l'historique, pas d'alerte ; 88 % -> alerte.
+    # Réglés pour le détecteur Pyronear sur Pyro-SDIS (validation, 1 129 images) :
+    # dès 20 %, 93 % des fumées sont signalées (7 % des fausses fumées difficiles
+    # aussi, à vérifier par un garde) ; dès 50 %, alerte pour 68 % des fumées
+    # avec 1,4 % de fausses alertes. À 80 %, il n'y aurait presque jamais d'alerte.
+    "smoke": Thresholds(report=0.20, confident=0.50),
     # lynx à 55 % -> "à vérifier" ; chevreuil à 92 % -> observation
     "fauna": Thresholds(report=0.40, confident=0.70),
     # coup de feu 90 %, tronçonneuse 85 %, moteur 80 % -> détections
-    "sound": Thresholds(report=0.40, confident=0.75),
+    # tirs : 61 % (à 60 %, le scénario d'acceptation veut « à vérifier »), choisi sur la validation du modèle du 27/12/2026 (0 fausse alerte sur
+    # 61 autres sons), contrôlé sur le test : 49 tirs sûrs sur 68 (21 à 75 %), 0 fausse
+    # alerte sur 613. À revoir après chaque réentraînement.
+    "sound": Thresholds(report=0.40, confident=0.75, by_label={"coup_de_feu": 0.61}),
+    # personne : même seuil bas que l'animal chez DeepFaune (0,6)
+    HUMAN_TASK: Thresholds(report=0.60, confident=0.80),
 }
 
 
@@ -93,6 +112,10 @@ class Config:
 
     # stockage des médias pour lesquels quelque chose a été détecté
     storage_dir: Path = Path("storage")
+    # copie annotée (cadre + étiquette) à côté de chaque photo gardée
+    annotate: bool = True
+    # signaler les personnes vues sur les photos analysées pour la faune
+    detect_humans: bool = True
 
     thresholds: dict[str, Thresholds] = field(default_factory=lambda: dict(DEFAULT_THRESHOLDS))
 
@@ -104,6 +127,8 @@ class Config:
             thresholds[task] = Thresholds(
                 report=_env_float(f"MEDIA_{up}_REPORT", default.report),
                 confident=_env_float(f"MEDIA_{up}_CONFIDENT", default.confident),
+                by_label={label: _env_float(f"MEDIA_{label.upper()}_CONFIDENT", value)
+                          for label, value in default.by_label.items()},
             )
         return cls(
             host=_env("MEDIA_HOST", cls.host),
@@ -117,5 +142,7 @@ class Config:
             models_dir=Path(_env("MEDIA_MODELS_DIR", str(cls.models_dir))),
             demo=_env_bool("MEDIA_DEMO", cls.demo),
             storage_dir=Path(_env("MEDIA_STORAGE_DIR", str(cls.storage_dir))),
+            annotate=_env_bool("MEDIA_ANNOTATE", cls.annotate),
+            detect_humans=_env_bool("MEDIA_HUMAN", cls.detect_humans),
             thresholds=thresholds,
         )

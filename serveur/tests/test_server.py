@@ -85,6 +85,8 @@ async def test_animal_detected_stored_and_forwarded(setup):
     assert payload["author"] == "Marie_Durand" and payload["source"] == "CAM-02"
     assert payload["media"] == res["media_ref"] and payload["request"] == "r1"
     assert "demo" not in payload
+    # classifieur simple : pas de boîte, donc pas de copie annotée
+    assert res["media_annotated"] is None and "media_annotated" not in payload
 
 
 async def test_empty_image_is_neither_kept_nor_forwarded(setup):

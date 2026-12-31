@@ -5,5 +5,7 @@ torchvision>=0.19
 onnx>=1.16
 onnxscript>=0.1
 onnxruntime>=1.16
+# lecture des fichiers parquet de Pyro-SDIS (import_smoke_datasets.py)
+pyarrow>=14
 # prétraitement partagé avec le serveur : le modèle voit les mêmes entrées en entraînement et en production
 -e ../serveur

@@ -33,7 +33,10 @@ Le serveur multimédia ne parle **jamais** à l'API Node ni à MongoDB.
   "tasks": {
     "smoke": {"available": true, "demo": false, "model_version": "20270312-1405-mobilenet_v3_small",
               "labels": ["background", "smoke"]},
-    "fauna": {"available": true, "demo": false, "model_version": "...", "labels": ["background", "chevreuil", "..."]},
+    "fauna": {"available": true, "demo": false, "model_version": "...", "labels": ["background", "chevreuil", "..."],
+              "regions": {"guyane": {"lat": [2.1, 5.8], "lon": [-54.65, -51.5], "country": "GUF", "demo": false,
+                                     "model_version": "...-speciesnet-4.1",
+                                     "labels": ["background", "jaguar", "tapir_terrestre", "..."]}}},
     "sound": {"available": false}
   },
   "max_bytes": 10485760
@@ -41,6 +44,15 @@ Le serveur multimédia ne parle **jamais** à l'API Node ni à MongoDB.
 ```
 
 `demo: true` = faux modèle (serveur lancé avec `--demo`, tâche pas encore entraînée).
+
+`regions` (faune seulement, si le serveur a un modèle régional) : une photo
+dont `lat` / `lon` tombe dans le rectangle d'une région passe dans le modèle
+de cette région. En Guyane, c'est SpeciesNet : ses labels sont des noms
+français (`jaguar`, `agouti_dore`), ou un groupe quand l'espèce est douteuse
+(`felides`, `genre_panthera`, `animal`). Sans position, ou hors
+des régions, la photo passe dans le modèle par défaut (DeepFaune, métropole).
+Si seul un modèle régional existe, la tâche vaut `available: false` hors de
+sa région.
 L'appli peut afficher « résultat de démonstration ».
 
 Mauvais jeton ou premier message autre que `hello` : réponse `error`, puis fermeture (code 1008).
@@ -70,7 +82,7 @@ Mauvais jeton ou premier message autre que `hello` : réponse `error`, puis ferm
 | `tasks`    | non | sous-ensemble de `smoke`, `fauna` (images) ou `sound` (sons). Défaut : image → `smoke` + `fauna`, son → `sound` |
 | `source`   | non | nom de la caméra / du micro / `mobile` (≤ 64 caractères) |
 | `author`   | non | garde qui a pris la photo |
-| `lat`,`lon`| non | position GPS (les deux ou aucun) |
+| `lat`,`lon`| non | position GPS (les deux ou aucun). Choisit aussi le modèle de faune : **à envoyer depuis la Guyane**, sinon c'est DeepFaune (faune d'Europe) qui répond |
 | `heading`  | non | direction de visée de la caméra, en degrés (0-360) |
 | `taken_at` | non | date de prise de vue ISO 8601 ; sinon la date de réception |
 
@@ -95,6 +107,7 @@ Réponse :
     }
   ],
   "media_ref": "2026/11/04/3f2a....jpg",
+  "media_annotated": "2026/11/04/3f2a....annotated.jpg",
   "forwarded": 1
 }
 ```
@@ -111,9 +124,36 @@ Réponse :
 Pour les sons, `offset_seconds` indique où commence, dans l'extrait, la fenêtre
 où la détection est la plus forte.
 
+Pour la fumée (Pyronear) et la faune (DeepFaune), analysées par un détecteur,
+`box` donne la position de la fumée ou de l'animal : `[x1, y1, x2, y2]` en
+fractions de la largeur et de la hauteur de la photo (de 0 à 1), par exemple
+`[0.34, 0.40, 0.66, 0.60]`. L'appli peut l'encadrer. Absent si rien n'est
+détecté. Le libellé `chat` est
+toujours `to_verify`, car le modèle ne distingue pas le chat forestier du chat
+domestique.
+
+**Présence humaine** : quand la faune est analysée et que le détecteur voit
+une personne, un résultat `"task": "human"` s'ajoute à la liste, avec
+`label` = `humain`, `status` = `detected` (≥ 80 %) ou `to_verify` (≥ 60 %), et
+`box`. Il n'apparaît que dans ce cas : `human` n'est ni dans `welcome`, ni une
+valeur possible de `tasks`. Il est séparé de la faune, car une photo peut
+montrer un animal et un humain. Un seul résultat par photo, même avec
+plusieurs personnes. Le serveur signale une présence, pas une infraction :
+promeneur, garde ou braconnier, c'est à l'API et au garde de juger. Ces photos
+de personnes sont conservées (données personnelles) : prévoir qui y accède et
+quand elles sont effacées. `MEDIA_HUMAN=0` désactive cette détection.
+
 `media_ref` : chemin du média conservé (seulement si au moins une détection),
 relatif au dossier de stockage partagé avec l'API. `forwarded` : nombre de
 résultats mis en file pour le serveur central.
+
+`media_annotated` : copie JPEG de la photo avec un cadre et une étiquette
+(« jaguar 97 % », « fumée 62 % · à vérifier ») pour chaque détection qui a
+une `box`, fumée, faune et humain ensemble. Rouge = `detected`, orange =
+`to_verify`. Une détection minuscule (fumée lointaine) est aussi entourée
+d'un cercle, avec une loupe (zoom de la zone) dans un coin. Rangée à côté de
+l'original (`<id>.annotated.jpg`), qui reste intact. `null` pour un son, sans
+boîte, ou si le serveur est lancé avec `MEDIA_ANNOTATE=0`.
 
 ### `ping` / `status`
 
@@ -149,7 +189,7 @@ Commande existante du serveur Java (`ThreadServer.requestStoreAnalysis`, écrite
 STOREANALYSIS <type> <date> <valeur>
 ```
 
-- `type` = la tâche : `smoke`, `fauna` ou `sound`
+- `type` = la tâche : `smoke`, `fauna` ou `sound`, ou `human` (personne vue sur une photo)
 - `date` = `yyyy-MM-ddTHH:mm:ss` (format de `LocalDateTime.parse`)
 - `valeur` = JSON compact, ASCII, **sans aucun espace** (les espaces des textes deviennent `_`)
 
@@ -160,7 +200,8 @@ STOREANALYSIS fauna 2026-11-04T19:51:27 {"label":"chevreuil","confidence":0.92,"
 ```
 
 Champs possibles de la valeur : `label`, `confidence`, `status`, `source`,
-`author`, `lat`, `lon`, `heading`, `offset` (sons), `media`, `request`,
+`author`, `lat`, `lon`, `heading`, `offset` (sons), `box` (fumée, faune et humain, position dans la photo), `media`,
+`media_annotated` (copie avec les cadres dessinés, à afficher telle quelle), `request`,
 `model`, `demo` (présent et `true` seulement pour un faux modèle). Les champs
 inconnus sont omis.
 

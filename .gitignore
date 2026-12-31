@@ -12,6 +12,20 @@ serveur/storage/
 training/data/
 training/fake_data/
 
+# DeepFaune exporté (~ 1,2 Go, licence CC BY-SA) : à copier sur le serveur, pas dans git
+serveur/models/fauna/detector.onnx
+serveur/models/fauna/classifier.onnx
+serveur/models/fauna/.export_tmp/
+
+# Pyronear (37 Mo, AGPL-3.0) : se réinstalle avec training/import_pyronear.py
+serveur/models/smoke/detector.onnx
+serveur/models/smoke/.import_tmp/
+
+# SpeciesNet + MegaDetector v5 (~ 780 Mo, Apache-2.0 / MIT) : se réinstallent avec training/export_speciesnet.py
+serveur/models/fauna-guyane/detector.onnx
+serveur/models/fauna-guyane/classifier.onnx
+serveur/models/fauna-guyane/.export_tmp/
+
 # anciennes versions des modèles gardées par l'export
 serveur/models/**/*.prev.*
 *.onnx.tmp*

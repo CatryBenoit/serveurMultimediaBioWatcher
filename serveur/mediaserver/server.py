@@ -16,10 +16,11 @@ from websockets.asyncio.server import ServerConnection, serve
 from websockets.exceptions import ConnectionClosed
 
 from . import __version__
-from .analysis import STATUS_NOTHING, decode, run_task
+from .analysis import STATUS_NOTHING, decode, person_result, run_task
+from .annotate import Found, annotated_jpeg
 from .central import CentralClient
-from .config import TASKS, Config
-from .models import Classifier
+from .config import HUMAN_TASK, TASKS, Config
+from .models import Classifier, RegionalModels
 from .preprocess import MediaError
 from .protocol import PROTOCOL_VERSION, AnalyzeRequest, ProtocolError, parse_json
 from .storage import MediaStorage
@@ -75,16 +76,23 @@ class MediaServer:
             "server": "biowatcher-media",
             "version": __version__,
             "protocol": PROTOCOL_VERSION,
-            "tasks": {
-                t: (
-                    {"available": True, "demo": m.demo, "model_version": m.meta.version, "labels": m.meta.labels}
-                    if (m := self.models.get(t)) is not None
-                    else {"available": False}
-                )
-                for t in TASKS
-            },
+            "tasks": {t: self._task_info(self.models.get(t)) for t in TASKS},
             "max_bytes": self.config.max_media_bytes,
         }
+
+    @staticmethod
+    def _task_info(model: Classifier | None) -> dict[str, Any]:
+        def info(m: Classifier) -> dict[str, Any]:
+            return {"demo": m.demo, "model_version": m.meta.version, "labels": m.meta.labels}
+
+        if model is None:
+            return {"available": False}
+        if not isinstance(model, RegionalModels):
+            return {"available": True, **info(model)}
+        # modèle par défaut (sans position ou hors des régions) + un modèle par région
+        default = {"available": True, **info(model.default)} if model.default is not None else {"available": False}
+        default["regions"] = {region.name: {**region.to_dict(), **info(m)} for region, m in model.regional}
+        return default
 
     def status(self) -> dict[str, Any]:
         return {"type": "status", "clients": self.clients, "central": self.central.status()}
@@ -168,18 +176,27 @@ class MediaServer:
         results = []
         for task in req.tasks:
             model = self.models.get(task)
+            if isinstance(model, RegionalModels):  # faune : DeepFaune en métropole, SpeciesNet en Guyane
+                model = model.select(req.lat, req.lon)
             if model is None:
                 results.append({"task": task, "status": "unavailable"})
                 continue
             res = await asyncio.to_thread(run_task, task, model, media, self.config.thresholds[task])
             results.append(res.to_dict())
+            if self.config.detect_humans:
+                person = person_result(res, self.config.thresholds[HUMAN_TASK])
+                if person is not None:
+                    results.append(person.to_dict())
 
         found = [r for r in results if r["status"] not in (STATUS_NOTHING, "unavailable")]
         when = req.taken_at or datetime.now()
 
-        media_ref = None
+        media_ref = annotated_ref = None
         if found:
             media_ref = await asyncio.to_thread(self.storage.save, data, self._format_of(req.media, data), when)
+            boxes = [Found(r["box"], r["label"], r["confidence"], r["status"]) for r in found if r.get("box")]
+            if boxes and media.kind == "image" and self.config.annotate:
+                annotated_ref = await asyncio.to_thread(self._save_annotated, media_ref, media.image, boxes)
 
         forwarded = 0
         for r in found:
@@ -193,7 +210,9 @@ class MediaServer:
                 "lon": req.lon,
                 "heading": req.heading,
                 "offset": r.get("offset_seconds"),
+                "box": r.get("box"),
                 "media": media_ref,
+                "media_annotated": annotated_ref,
                 "request": req.id,
                 "model": r["model_version"],
                 "demo": r["demo"] or None,
@@ -209,8 +228,17 @@ class MediaServer:
             "id": req.id,
             "results": results,
             "media_ref": media_ref,
+            "media_annotated": annotated_ref,
             "forwarded": forwarded,
         }
+
+    def _save_annotated(self, media_ref: str, image, boxes: list[Found]) -> str | None:
+        """Copie annotée ; un échec du dessin ne doit pas faire perdre l'analyse."""
+        try:
+            return self.storage.save_annotated(media_ref, annotated_jpeg(image, boxes))
+        except Exception:  # noqa: BLE001 - on journalise et on continue
+            log.exception("copie annotée impossible pour %s", media_ref)
+            return None
 
     @staticmethod
     def _format_of(kind: str, data: bytes) -> str:

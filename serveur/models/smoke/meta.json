@@ -1,0 +1,101 @@
+{
+  "task": "smoke",
+  "kind": "image",
+  "labels": [
+    "background",
+    "smoke"
+  ],
+  "output": "probabilities",
+  "version": "20261227-1138-pyronear-yolov11s-v8.3.0",
+  "pipeline": "detect",
+  "detector": {
+    "file": "detector.onnx",
+    "size": 1024,
+    "stride": 32,
+    "auto": false,
+    "pad_value": 114,
+    "min_conf": 0.05,
+    "target_class": 0,
+    "max_box_width": 0.4
+  },
+  "source": {
+    "name": "Pyronear",
+    "url": "https://huggingface.co/pyronear/yolov11s",
+    "license": "poids AGPL-3.0 (entraînés avec Ultralytics YOLO11)",
+    "citation": "Pyronear, https://pyronear.org",
+    "repository": "pyronear/yolov11s",
+    "revision": "v8.3.0",
+    "commit": "2e47081c2fcd758e9b30066ee899e9fa31024573",
+    "onnx_sha256": "5c17b5f917b3cd61bafd15b808cbe3c3b03e054e2e9f09ca72f6309d53d8e76b"
+  },
+  "metrics": {
+    "dataset": "val-00000-of-00001.parquet",
+    "images": 1129,
+    "smoke": 981,
+    "background": 148,
+    "by_threshold": [
+      {
+        "threshold": 0.1,
+        "recall": 0.9531,
+        "recall_located": 0.9276,
+        "false_alarm_rate": 0.1689,
+        "precision": 0.974
+      },
+      {
+        "threshold": 0.2,
+        "recall": 0.9256,
+        "recall_located": 0.9032,
+        "false_alarm_rate": 0.0676,
+        "precision": 0.9891
+      },
+      {
+        "threshold": 0.3,
+        "recall": 0.8919,
+        "recall_located": 0.8726,
+        "false_alarm_rate": 0.0405,
+        "precision": 0.9932
+      },
+      {
+        "threshold": 0.4,
+        "recall": 0.8073,
+        "recall_located": 0.792,
+        "false_alarm_rate": 0.0338,
+        "precision": 0.9937
+      },
+      {
+        "threshold": 0.5,
+        "recall": 0.684,
+        "recall_located": 0.6738,
+        "false_alarm_rate": 0.0135,
+        "precision": 0.997
+      },
+      {
+        "threshold": 0.6,
+        "recall": 0.5076,
+        "recall_located": 0.4975,
+        "false_alarm_rate": 0.0068,
+        "precision": 0.998
+      },
+      {
+        "threshold": 0.7,
+        "recall": 0.2793,
+        "recall_located": 0.2742,
+        "false_alarm_rate": 0.0,
+        "precision": 1.0
+      },
+      {
+        "threshold": 0.8,
+        "recall": 0.0754,
+        "recall_located": 0.0744,
+        "false_alarm_rate": 0.0,
+        "precision": 1.0
+      }
+    ],
+    "check_vs_ultralytics": {
+      "images": 100,
+      "max_conf_diff": 0.1473,
+      "min_box_iou": 0.6564,
+      "disagreements": 3
+    }
+  }
+}
