@@ -66,4 +66,11 @@ pipeline {
             }
         }
     }
+
+    post {
+        // nettoyage : toujours exécuté en dernier, même si le build échoue
+        cleanup {
+            sh 'git clean -ffdxq'
+        }
+    }
 }
