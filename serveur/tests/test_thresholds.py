@@ -12,7 +12,7 @@ LABELS = ["background", "coup_de_feu", "moteur", "tronconneuse"]
 def decide(label: str, confidence: float, thresholds: Thresholds = DEFAULT_THRESHOLDS["sound"]) -> str:
     scores = np.zeros(len(LABELS))
     scores[0], scores[LABELS.index(label)] = 1 - confidence, confidence
-    return _decide("sound", LABELS, scores, thresholds)[0]
+    return _decide(LABELS, scores, thresholds)[0]
 
 
 @pytest.mark.parametrize("label, confidence, status", [

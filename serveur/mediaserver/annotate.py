@@ -45,16 +45,16 @@ def _label(draw: ImageDraw.ImageDraw, text: str, anchor: tuple[float, float], co
            bounds: tuple[int, int]) -> None:
     """Étiquette pleine au-dessus du point `anchor` (coin haut gauche du cadre), jamais hors de l'image."""
     font = _font(size)
-    tx0, ty0, tx1, ty1 = draw.textbbox((0, 0), text, font=font)
-    tw, th = tx1 - tx0, ty1 - ty0
-    pad = max(3, th // 4)
-    w, h = bounds
-    x, y = anchor
-    top = y - th - 2 * pad if y - th - 2 * pad >= 0 else y
-    top = min(top, h - th - 2 * pad)
-    left = min(max(0, x), max(0, w - tw - 2 * pad))
-    draw.rectangle([left, top, left + tw + 2 * pad, top + th + 2 * pad], fill=color)
-    draw.text((left + pad - tx0, top + pad - ty0), text, fill=(255, 255, 255), font=font)
+    text_left, text_top, text_right, text_bottom = draw.textbbox((0, 0), text, font=font)
+    text_width, text_height = text_right - text_left, text_bottom - text_top
+    padding = max(3, text_height // 4)
+    image_width, image_height = bounds
+    anchor_x, anchor_y = anchor
+    top = anchor_y - text_height - 2 * padding if anchor_y - text_height - 2 * padding >= 0 else anchor_y
+    top = min(top, image_height - text_height - 2 * padding)
+    left = min(max(0, anchor_x), max(0, image_width - text_width - 2 * padding))
+    draw.rectangle([left, top, left + text_width + 2 * padding, top + text_height + 2 * padding], fill=color)
+    draw.text((left + padding - text_left, top + padding - text_top), text, fill=(255, 255, 255), font=font)
 
 
 @dataclass(frozen=True)
@@ -67,78 +67,87 @@ class Found:
     status: str
 
 
-def _corners(w: int, h: int, size: int, margin: int) -> dict[str, tuple[int, int]]:
-    return {"tl": (margin, margin), "tr": (w - size - margin, margin),
-            "bl": (margin, h - size - margin), "br": (w - size - margin, h - size - margin)}
+def _corners(width: int, height: int, size: int, margin: int) -> dict[str, tuple[int, int]]:
+    return {"tl": (margin, margin), "tr": (width - size - margin, margin),
+            "bl": (margin, height - size - margin), "br": (width - size - margin, height - size - margin)}
 
 
-def _inset(out: Image.Image, source: Image.Image, box_px: tuple[float, float, float, float], color, width: int,
-           used: set[str]) -> None:
+def _inset(output: Image.Image, source: Image.Image, box_px: tuple[float, float, float, float], color,
+           line_width: int, used_corners: set[str]) -> None:
     """Loupe : zoom de la zone autour de la boîte, collé dans le coin libre le plus éloigné."""
-    w, h = out.size
-    x1, y1, x2, y2 = box_px
-    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
-    side = min(max(4 * max(x2 - x1, y2 - y1), 0.08 * w), w, h)   # zone carrée autour de la boîte
-    left, top = min(max(0, cx - side / 2), w - side), min(max(0, cy - side / 2), h - side)
+    image_width, image_height = output.size
+    box_left, box_top, box_right, box_bottom = box_px
+    center_x, center_y = (box_left + box_right) / 2, (box_top + box_bottom) / 2
+    # zone carrée autour de la boîte
+    side = min(max(4 * max(box_right - box_left, box_bottom - box_top), 0.08 * image_width), image_width, image_height)
+    left = min(max(0, center_x - side / 2), image_width - side)
+    top = min(max(0, center_y - side / 2), image_height - side)
     zone = source.crop((round(left), round(top), round(left + side), round(top + side)))  # photo sans dessin
-    size = round(INSET * w)
+    size = round(INSET * image_width)
     zoom = zone.resize((size, size), Image.LANCZOS)
-    d = ImageDraw.Draw(zoom)
-    k = size / side
-    d.rectangle([(x1 - left) * k, (y1 - top) * k, (x2 - left) * k, (y2 - top) * k], outline=color, width=width)
-    d.rectangle([0, 0, size - 1, size - 1], outline=color, width=width)
-    corners = {name: xy for name, xy in _corners(w, h, size, round(0.02 * w)).items() if name not in used}
+    zoom_draw = ImageDraw.Draw(zoom)
+    scale = size / side
+    zoom_draw.rectangle([(box_left - left) * scale, (box_top - top) * scale,
+                         (box_right - left) * scale, (box_bottom - top) * scale], outline=color, width=line_width)
+    zoom_draw.rectangle([0, 0, size - 1, size - 1], outline=color, width=line_width)
+    all_corners = _corners(image_width, image_height, size, round(0.02 * image_width))
+    corners = {name: position for name, position in all_corners.items() if name not in used_corners}
     if not corners:  # plus de quatre petites détections : pas de loupe pour les suivantes
         return
-    name, (px, py) = max(corners.items(),
-                         key=lambda kv: (kv[1][0] + size / 2 - cx) ** 2 + (kv[1][1] + size / 2 - cy) ** 2)
-    used.add(name)
-    draw = ImageDraw.Draw(out)
-    draw.line([(cx, cy), (px + size / 2, py + size / 2)], fill=color, width=max(1, width // 2))  # zone -> loupe
-    out.paste(zoom, (px, py))
-    _label(draw, f"zoom ×{k:.0f}", (px, py + size), color, max(11, round(min(w, h) / 40)), (w, h))
+
+    def distance_to_box(name: str) -> float:
+        left, top = corners[name]
+        return (left + size / 2 - center_x) ** 2 + (top + size / 2 - center_y) ** 2
+
+    name = max(corners, key=distance_to_box)
+    inset_x, inset_y = corners[name]
+    used_corners.add(name)
+    draw = ImageDraw.Draw(output)
+    # trait entre la zone et la loupe
+    draw.line([(center_x, center_y), (inset_x + size / 2, inset_y + size / 2)],
+              fill=color, width=max(1, line_width // 2))
+    output.paste(zoom, (inset_x, inset_y))
+    font_size = max(11, round(min(image_width, image_height) / 40))
+    _label(draw, f"zoom ×{scale:.0f}", (inset_x, inset_y + size), color, font_size, (image_width, image_height))
 
 
-def annotate_all(img: Image.Image, found: list[Found]) -> Image.Image:
+def annotate_all(image: Image.Image, found: list[Found]) -> Image.Image:
     """Nouvelle image RGB avec un cadre et une étiquette « label 97 % » par chose trouvée."""
-    source = img.convert("RGB")
-    out = source.copy()
-    w, h = out.size
-    width = max(2, round(min(w, h) / 200))
-    size = max(12, round(min(w, h) / 28))
-    used: set[str] = set()
+    source = image.convert("RGB")
+    output = source.copy()
+    image_width, image_height = output.size
+    line_width = max(2, round(min(image_width, image_height) / 200))
+    font_size = max(12, round(min(image_width, image_height) / 28))
+    used_corners: set[str] = set()
     items = []
-    for f in found:
-        x1, y1, x2, y2 = f.box[0] * w, f.box[1] * h, f.box[2] * w, f.box[3] * h
-        color = COLORS.get(f.status, COLORS["to_verify"])
-        small = (x2 - x1) < SMALL * w and (y2 - y1) < SMALL * h
+    for detection in found:
+        box_left, box_right = detection.box[0] * image_width, detection.box[2] * image_width
+        box_top, box_bottom = detection.box[1] * image_height, detection.box[3] * image_height
+        color = COLORS.get(detection.status, COLORS["to_verify"])
+        small = (box_right - box_left) < SMALL * image_width and (box_bottom - box_top) < SMALL * image_height
         if small:  # les loupes d'abord : cadres et étiquettes restent par-dessus
-            _inset(out, source, (x1, y1, x2, y2), color, width, used)
-        items.append((f, (x1, y1, x2, y2), color, small))
+            _inset(output, source, (box_left, box_top, box_right, box_bottom), color, line_width, used_corners)
+        items.append((detection, (box_left, box_top, box_right, box_bottom), color, small))
 
-    draw = ImageDraw.Draw(out)
-    for f, (x1, y1, x2, y2), color, small in items:
-        text = f"{display_name(f.label)} {round(f.confidence * 100)} %"
-        if f.status == "to_verify":
+    draw = ImageDraw.Draw(output)
+    for detection, (box_left, box_top, box_right, box_bottom), color, small in items:
+        text = f"{display_name(detection.label)} {round(detection.confidence * 100)} %"
+        if detection.status == "to_verify":
             text += " · à vérifier"
-        draw.rectangle([x1, y1, x2, y2], outline=color, width=width)
+        draw.rectangle([box_left, box_top, box_right, box_bottom], outline=color, width=line_width)
         if small:  # cercle bien visible autour d'une détection minuscule
-            cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
-            r = max(x2 - x1, y2 - y1) / 2 + 0.03 * min(w, h)
-            draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=color, width=width + 1)
-            _label(draw, text, (cx - r, cy - r), color, size, (w, h))
+            center_x, center_y = (box_left + box_right) / 2, (box_top + box_bottom) / 2
+            radius = max(box_right - box_left, box_bottom - box_top) / 2 + 0.03 * min(image_width, image_height)
+            draw.ellipse([center_x - radius, center_y - radius, center_x + radius, center_y + radius],
+                         outline=color, width=line_width + 1)
+            _label(draw, text, (center_x - radius, center_y - radius), color, font_size, (image_width, image_height))
         else:
-            _label(draw, text, (x1, y1), color, size, (w, h))
-    return out
+            _label(draw, text, (box_left, box_top), color, font_size, (image_width, image_height))
+    return output
 
 
-def annotate(img: Image.Image, box: list[float], label: str, confidence: float, status: str) -> Image.Image:
-    """Une seule chose à entourer (voir annotate_all)."""
-    return annotate_all(img, [Found(box, label, confidence, status)])
-
-
-def annotated_jpeg(img: Image.Image, found: list[Found], quality: int = 88) -> bytes:
+def annotated_jpeg(image: Image.Image, found: list[Found], quality: int = 88) -> bytes:
     """Copie annotée encodée en JPEG, prête à ranger dans le stockage."""
-    buf = io.BytesIO()
-    annotate_all(img, found).save(buf, "JPEG", quality=quality)
-    return buf.getvalue()
+    buffer = io.BytesIO()
+    annotate_all(image, found).save(buffer, "JPEG", quality=quality)
+    return buffer.getvalue()

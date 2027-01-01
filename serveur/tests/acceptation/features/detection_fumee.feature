@@ -1,3 +1,4 @@
+
 # language: fr
 
 Fonctionnalité: Détection de départs de fumée à l'image

@@ -46,6 +46,16 @@ pipeline {
                 }
             }
         }
+        stage('Tests d\'acceptation') {
+            steps {
+                sh 'cd serveur && rm -rf rapports-acceptation && "$PY" -m behave --format progress --junit --junit-directory rapports-acceptation'
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'serveur/rapports-acceptation/*.xml'
+                }
+            }
+        }
         stage('Paquet') {
             steps {
                 sh 'rm -rf dist'

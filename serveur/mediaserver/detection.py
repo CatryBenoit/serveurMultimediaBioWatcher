@@ -43,83 +43,92 @@ class Detection:
     cls: int
 
 
-def resize_bilinear(arr: np.ndarray, width: int, height: int) -> np.ndarray:
+def resize_bilinear(pixels: np.ndarray, width: int, height: int) -> np.ndarray:
     """Redimensionnement bilinéaire de type OpenCV (INTER_LINEAR, centres de pixels, sans anti-crénelage).
 
     Pillow lisse l'image quand il la réduit, OpenCV non : on reproduit OpenCV,
     qu'Ultralytics utilise pour préparer les images du détecteur.
     """
-    h, w = arr.shape[:2]
-    if (w, h) == (width, height):
-        return arr.astype(np.float32)
+    source_height, source_width = pixels.shape[:2]
+    if (source_width, source_height) == (width, height):
+        return pixels.astype(np.float32)
 
-    def axis(n_out: int, n_in: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        src = (np.arange(n_out, dtype=np.float64) + 0.5) * (n_in / n_out) - 0.5
-        src = np.clip(src, 0, n_in - 1)
-        lo = np.floor(src).astype(np.int64)
-        hi = np.minimum(lo + 1, n_in - 1)
-        return lo, hi, (src - lo).astype(np.float32)
+    def axis(output_size: int, input_size: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        positions = (np.arange(output_size, dtype=np.float64) + 0.5) * (input_size / output_size) - 0.5
+        positions = np.clip(positions, 0, input_size - 1)
+        lower = np.floor(positions).astype(np.int64)
+        upper = np.minimum(lower + 1, input_size - 1)
+        return lower, upper, (positions - lower).astype(np.float32)
 
-    y0, y1, wy = axis(height, h)
-    x0, x1, wx = axis(width, w)
-    a = arr.astype(np.float32)
-    top = a[y0][:, x0] * (1 - wx)[None, :, None] + a[y0][:, x1] * wx[None, :, None]
-    bottom = a[y1][:, x0] * (1 - wx)[None, :, None] + a[y1][:, x1] * wx[None, :, None]
-    return top * (1 - wy)[:, None, None] + bottom * wy[:, None, None]
+    row_low, row_high, row_weight = axis(height, source_height)
+    column_low, column_high, column_weight = axis(width, source_width)
+    source = pixels.astype(np.float32)
+    top_rows = (source[row_low][:, column_low] * (1 - column_weight)[None, :, None]
+                + source[row_low][:, column_high] * column_weight[None, :, None])
+    bottom_rows = (source[row_high][:, column_low] * (1 - column_weight)[None, :, None]
+                   + source[row_high][:, column_high] * column_weight[None, :, None])
+    return top_rows * (1 - row_weight)[:, None, None] + bottom_rows * row_weight[:, None, None]
 
 
-def letterbox(img: Image.Image, params: dict[str, Any] | None = None) -> Letterboxed:
+def letterbox(image: Image.Image, params: dict[str, Any] | None = None) -> Letterboxed:
     """Redimensionne en gardant les proportions et complète par des bandes grises (LetterBox d'Ultralytics)."""
-    p = {**DETECTOR_DEFAULTS, **(params or {})}
-    size, stride = int(p["size"]), int(p["stride"])
-    rgb = np.asarray(img.convert("RGB"))
-    h, w = rgb.shape[:2]
-    r = min(size / h, size / w)
-    new_w, new_h = int(round(w * r)), int(round(h * r))
-    dw, dh = size - new_w, size - new_h
-    if p["auto"]:
-        dw, dh = dw % stride, dh % stride
-    dw, dh = dw / 2, dh / 2
+    settings = {**DETECTOR_DEFAULTS, **(params or {})}
+    size, stride = int(settings["size"]), int(settings["stride"])
+    pixels = np.asarray(image.convert("RGB"))
+    height, width = pixels.shape[:2]
+    ratio = min(size / height, size / width)
+    new_width, new_height = int(round(width * ratio)), int(round(height * ratio))
+    pad_width, pad_height = size - new_width, size - new_height
+    if settings["auto"]:
+        pad_width, pad_height = pad_width % stride, pad_height % stride
+    pad_width, pad_height = pad_width / 2, pad_height / 2
 
-    resized = np.rint(resize_bilinear(rgb, new_w, new_h))  # OpenCV renvoie des entiers 8 bits
-    top, bottom = int(round(dh - 0.1)), int(round(dh + 0.1))
-    left, right = int(round(dw - 0.1)), int(round(dw + 0.1))
-    padded = np.pad(resized, ((top, bottom), (left, right), (0, 0)), constant_values=float(p["pad_value"]))
+    resized = np.rint(resize_bilinear(pixels, new_width, new_height))  # OpenCV renvoie des entiers 8 bits
+    top, bottom = int(round(pad_height - 0.1)), int(round(pad_height + 0.1))
+    left, right = int(round(pad_width - 0.1)), int(round(pad_width + 0.1))
+    padded = np.pad(resized, ((top, bottom), (left, right), (0, 0)), constant_values=float(settings["pad_value"]))
 
-    out_h, out_w = padded.shape[:2]
+    output_height, output_width = padded.shape[:2]
     # même calcul que scale_boxes d'Ultralytics, qui repart des dimensions finales
-    gain = min(out_h / h, out_w / w)
-    pad = (round((out_w - w * gain) / 2 - 0.1), round((out_h - h * gain) / 2 - 0.1))
+    gain = min(output_height / height, output_width / width)
+    padding = (round((output_width - width * gain) / 2 - 0.1), round((output_height - height * gain) / 2 - 0.1))
     array = (padded / 255.0).astype(np.float32).transpose(2, 0, 1)[np.newaxis]
-    return Letterboxed(np.ascontiguousarray(array), gain, pad)
+    return Letterboxed(np.ascontiguousarray(array), gain, padding)
 
 
-def decode_yolo(output: np.ndarray, lb: Letterboxed, image_size: tuple[int, int],
-                min_conf: float = DETECTOR_DEFAULTS["min_conf"]) -> list[Detection]:
-    """Sortie brute YOLOv8/11 (1, 4 + classes, ancres) -> détections triées par confiance décroissante.
+def _to_detections(raw_boxes: np.ndarray, scores: np.ndarray, min_conf: float, image_size: tuple[int, int],
+                   gain: float, padding: tuple[float, float]) -> list[Detection]:
+    """Boîtes (centre, taille) du réseau -> détections dans l'image d'origine, triées par confiance décroissante.
 
     Pas de suppression des doublons (NMS) : seule la meilleure boîte compte, et
-    la NMS d'Ultralytics garde toujours la boîte la plus sûre de chaque classe.
+    la NMS garde toujours la boîte la plus sûre de chaque classe.
     """
-    preds = np.asarray(output, dtype=np.float32)
-    if preds.ndim != 3 or preds.shape[0] != 1 or preds.shape[1] < 5:
-        raise ValueError(f"sortie du détecteur de forme {preds.shape}, (1, 4 + classes, ancres) attendue")
-    preds = preds[0].T  # (ancres, 4 + classes)
-    scores = preds[:, 4:]
-    cls = scores.argmax(axis=1)
-    conf = scores[np.arange(len(scores)), cls]
-    keep = np.flatnonzero(conf > min_conf)
-    keep = keep[np.argsort(-conf[keep], kind="stable")]
+    classes = scores.argmax(axis=1)
+    confidences = scores[np.arange(len(scores)), classes]
+    kept = np.flatnonzero(confidences > min_conf)
+    kept = kept[np.argsort(-confidences[kept], kind="stable")]
 
-    w, h = image_size
+    width, height = image_size
     detections = []
-    for i in keep:
-        cx, cy, bw, bh = preds[i, :4]
-        box = np.array([cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2], dtype=np.float32)
-        box[[0, 2]] = np.clip((box[[0, 2]] - lb.pad[0]) / lb.gain, 0, w)
-        box[[1, 3]] = np.clip((box[[1, 3]] - lb.pad[1]) / lb.gain, 0, h)
-        detections.append(Detection(box=box, confidence=float(conf[i]), cls=int(cls[i])))
+    for index in kept:
+        center_x, center_y, box_width, box_height = raw_boxes[index]
+        box = np.array([center_x - box_width / 2, center_y - box_height / 2,
+                        center_x + box_width / 2, center_y + box_height / 2], dtype=np.float32)
+        box[[0, 2]] = np.clip((box[[0, 2]] - padding[0]) / gain, 0, width)
+        box[[1, 3]] = np.clip((box[[1, 3]] - padding[1]) / gain, 0, height)
+        detections.append(Detection(box=box, confidence=float(confidences[index]), cls=int(classes[index])))
     return detections
+
+
+def decode_yolo(output: np.ndarray, letterboxed: Letterboxed, image_size: tuple[int, int],
+                min_conf: float = DETECTOR_DEFAULTS["min_conf"]) -> list[Detection]:
+    """Sortie brute YOLOv8/11 (1, 4 + classes, ancres) -> détections triées par confiance décroissante."""
+    predictions = np.asarray(output, dtype=np.float32)
+    if predictions.ndim != 3 or predictions.shape[0] != 1 or predictions.shape[1] < 5:
+        raise ValueError(f"sortie du détecteur de forme {predictions.shape}, (1, 4 + classes, ancres) attendue")
+    predictions = predictions[0].T  # (ancres, 4 + classes)
+    return _to_detections(predictions[:, :4], predictions[:, 4:], min_conf, image_size,
+                          letterboxed.gain, letterboxed.pad)
 
 
 def decode_yolov5(output: np.ndarray, image_size: tuple[int, int], letterboxed_size: tuple[int, int],
@@ -130,38 +139,35 @@ def decode_yolov5(output: np.ndarray, image_size: tuple[int, int], letterboxed_s
     puis une probabilité par classe ; confiance = objet × classe, comme la
     NMS de YOLOv5. Les boîtes repassent dans l'image d'origine comme le fait
     `scale_coords` de YOLOv5 (bandes non arrondies), puis sont arrondies au
-    pixel comme dans SpeciesNet. Pas de NMS : seule la meilleure boîte sert.
+    pixel comme dans SpeciesNet.
     """
-    preds = np.asarray(output, dtype=np.float32)
-    if preds.ndim != 3 or preds.shape[0] != 1 or preds.shape[2] < 6:
-        raise ValueError(f"sortie du détecteur de forme {preds.shape}, (1, ancres, 5 + classes) attendue")
-    preds = preds[0]
-    preds = preds[preds[:, 4] > min_conf]
-    scores = preds[:, 5:] * preds[:, 4:5]
-    cls = scores.argmax(axis=1)
-    conf = scores[np.arange(len(scores)), cls]
-    keep = np.flatnonzero(conf > min_conf)
-    keep = keep[np.argsort(-conf[keep], kind="stable")]
+    predictions = np.asarray(output, dtype=np.float32)
+    if predictions.ndim != 3 or predictions.shape[0] != 1 or predictions.shape[2] < 6:
+        raise ValueError(f"sortie du détecteur de forme {predictions.shape}, (1, ancres, 5 + classes) attendue")
+    predictions = predictions[0]
+    predictions = predictions[predictions[:, 4] > min_conf]
+    scores = predictions[:, 5:] * predictions[:, 4:5]
 
-    w, h = image_size
-    out_w, out_h = letterboxed_size
-    gain = min(out_h / h, out_w / w)
-    pad_x, pad_y = (out_w - w * gain) / 2, (out_h - h * gain) / 2
-    detections = []
-    for i in keep:
-        cx, cy, bw, bh = preds[i, :4]
-        box = np.array([cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2], dtype=np.float32)
-        box[[0, 2]] = np.clip((box[[0, 2]] - pad_x) / gain, 0, w)
-        box[[1, 3]] = np.clip((box[[1, 3]] - pad_y) / gain, 0, h)
-        detections.append(Detection(box=np.round(box), confidence=float(conf[i]), cls=int(cls[i])))
+    width, height = image_size
+    output_width, output_height = letterboxed_size
+    gain = min(output_height / height, output_width / width)
+    padding = ((output_width - width * gain) / 2, (output_height - height * gain) / 2)
+    detections = _to_detections(predictions[:, :4], scores, min_conf, image_size, gain, padding)
+    for detection in detections:
+        detection.box = np.round(detection.box)
     return detections
 
 
-def best_animal(detections: list[Detection], threshold: float, animal_class: int = 0) -> Detection | None:
-    """Boîte d'animal la plus sûre au-dessus du seuil (règle de DeepFaune), sinon None."""
-    for det in detections:  # déjà triées par confiance
-        if det.cls == animal_class and det.confidence > threshold:
-            return det
+def best_animal(detections: list[Detection], threshold: float, animal_class: int = 0,
+                inclusive: bool = False) -> Detection | None:
+    """Boîte d'animal la plus sûre au-dessus du seuil, sinon None.
+
+    DeepFaune exige une confiance > seuil, SpeciesNet >= seuil (`inclusive`).
+    """
+    for detection in detections:  # déjà triées par confiance
+        above = detection.confidence >= threshold if inclusive else detection.confidence > threshold
+        if detection.cls == animal_class and above:
+            return detection
     return None
 
 
@@ -171,14 +177,16 @@ def person_class(params: dict[str, Any]) -> int | None:
     return classes.index("person") if "person" in classes else None
 
 
-def _iou(a: np.ndarray, b: np.ndarray) -> float:
+def _iou(first: np.ndarray, second: np.ndarray) -> float:
     """Recouvrement de deux boîtes : intersection / union."""
-    w = min(a[2], b[2]) - max(a[0], b[0])
-    h = min(a[3], b[3]) - max(a[1], b[1])
-    if w <= 0 or h <= 0:
+    overlap_width = min(first[2], second[2]) - max(first[0], second[0])
+    overlap_height = min(first[3], second[3]) - max(first[1], second[1])
+    if overlap_width <= 0 or overlap_height <= 0:
         return 0.0
-    inter = float(w * h)
-    return inter / (float((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1])) - inter)
+    intersection = float(overlap_width * overlap_height)
+    first_area = (first[2] - first[0]) * (first[3] - first[1])
+    second_area = (second[2] - second[0]) * (second[3] - second[1])
+    return intersection / (float(first_area + second_area) - intersection)
 
 
 def best_person(detections: list[Detection], person: int | None, animal: int = 0) -> Detection | None:
@@ -189,24 +197,29 @@ def best_person(detections: list[Detection], person: int | None, animal: int = 0
     """
     if person is None:
         return None
-    animals = [d for d in detections if d.cls == animal]
-    for d in detections:  # déjà triées par confiance
-        if d.cls == person and not any(a.confidence >= d.confidence and _iou(a.box, d.box) > 0.5 for a in animals):
-            return d
+    animals = [detection for detection in detections if detection.cls == animal]
+    for detection in detections:  # déjà triées par confiance
+        if detection.cls != person:
+            continue
+        looks_like_animal = any(candidate.confidence >= detection.confidence
+                                and _iou(candidate.box, detection.box) > 0.5
+                                for candidate in animals)
+        if not looks_like_animal:
+            return detection
     return None
 
 
-def crop_square(img: Image.Image, box: np.ndarray) -> Image.Image:
+def crop_square(image: Image.Image, box: np.ndarray) -> Image.Image:
     """Recadre autour de la boîte, agrandie pour être carrée (rectangle près des bords), comme DeepFaune."""
-    x1, y1, x2, y2 = (float(v) for v in box)
-    xsize, ysize = x2 - x1, y2 - y1
-    if xsize > ysize:
-        y1, y2 = y1 - int((xsize - ysize) / 2), y2 + int((xsize - ysize) / 2)
-    if ysize > xsize:
-        x1, x2 = x1 - int((ysize - xsize) / 2), x2 + int((ysize - xsize) / 2)
-    rgb = np.asarray(img.convert("RGB"))
-    height, width = rgb.shape[:2]
-    crop = rgb[max(0, int(y1)):min(int(y2), height), max(0, int(x1)):min(int(x2), width)]
+    left, top, right, bottom = (float(value) for value in box)
+    box_width, box_height = right - left, bottom - top
+    if box_width > box_height:
+        top, bottom = top - int((box_width - box_height) / 2), bottom + int((box_width - box_height) / 2)
+    if box_height > box_width:
+        left, right = left - int((box_height - box_width) / 2), right + int((box_height - box_width) / 2)
+    pixels = np.asarray(image.convert("RGB"))
+    height, width = pixels.shape[:2]
+    crop = pixels[max(0, int(top)):min(int(bottom), height), max(0, int(left)):min(int(right), width)]
     if crop.size == 0:
         raise ValueError(f"boîte vide après recadrage : {box}")
     return Image.fromarray(np.ascontiguousarray(crop))
@@ -214,6 +227,6 @@ def crop_square(img: Image.Image, box: np.ndarray) -> Image.Image:
 
 def normalized_box(box: np.ndarray, image_size: tuple[int, int]) -> list[float]:
     """Boîte en fractions de la largeur / hauteur (0 à 1) : indépendante de la résolution de la photo."""
-    w, h = image_size
-    return [round(float(box[0]) / w, 4), round(float(box[1]) / h, 4),
-            round(float(box[2]) / w, 4), round(float(box[3]) / h, 4)]
+    width, height = image_size
+    return [round(float(box[0]) / width, 4), round(float(box[1]) / height, 4),
+            round(float(box[2]) / width, 4), round(float(box[3]) / height, 4)]

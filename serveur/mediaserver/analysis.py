@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from . import preprocess as pp
+from . import preprocess
 from .config import HUMAN_TASK, Thresholds
 from .models import BACKGROUND, Classifier
 
@@ -35,12 +35,12 @@ class TaskResult:
     person: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
-        d = asdict(self)
-        del d["person"]
+        result = asdict(self)
+        del result["person"]
         for optional in ("offset_seconds", "box"):
-            if d[optional] is None:
-                del d[optional]
-        return d
+            if result[optional] is None:
+                del result[optional]
+        return result
 
 
 @dataclass
@@ -54,13 +54,13 @@ class DecodedMedia:
 
 def decode(kind: str, data: bytes) -> DecodedMedia:
     if kind == "image":
-        return DecodedMedia(kind, image=pp.decode_image(data))
+        return DecodedMedia(kind, image=preprocess.decode_image(data))
     if kind == "audio":
-        return DecodedMedia(kind, audio=pp.decode_wav(data))
-    raise pp.MediaError(f"type de média inconnu: {kind}")
+        return DecodedMedia(kind, audio=preprocess.decode_wav(data))
+    raise preprocess.MediaError(f"type de média inconnu: {kind}")
 
 
-def _decide(task: str, labels: list[str], scores: np.ndarray, thresholds: Thresholds,
+def _decide(labels: list[str], scores: np.ndarray, thresholds: Thresholds,
             verify_labels: frozenset[str] = frozenset()) -> tuple[str, str | None, float]:
     """Choisit la classe la plus probable hors `background` et lui applique les seuils.
 
@@ -68,68 +68,78 @@ def _decide(task: str, labels: list[str], scores: np.ndarray, thresholds: Thresh
     exemple `chat`, car le modèle ne distingue pas le chat forestier du chat
     domestique. Un garde doit confirmer.
     """
-    candidates = [i for i, name in enumerate(labels) if name != BACKGROUND]
+    candidates = [index for index, name in enumerate(labels) if name != BACKGROUND]
     if not candidates:
         return STATUS_NOTHING, None, 0.0
-    best = max(candidates, key=lambda i: scores[i])
-    conf = float(scores[best])
-    if conf < thresholds.report:
-        return STATUS_NOTHING, None, conf
-    status = STATUS_DETECTED if conf >= thresholds.confident_for(labels[best]) else STATUS_TO_VERIFY
-    if labels[best] in verify_labels:
+    best_index = max(candidates, key=lambda index: scores[index])
+    confidence = float(scores[best_index])
+    if confidence < thresholds.report:
+        return STATUS_NOTHING, None, confidence
+    status = STATUS_DETECTED if confidence >= thresholds.confident_for(labels[best_index]) else STATUS_TO_VERIFY
+    if labels[best_index] in verify_labels:
         status = STATUS_TO_VERIFY
-    return status, labels[best], conf
+    return status, labels[best_index], confidence
 
 
-def _top(labels: list[str], scores: np.ndarray, k: int = 3) -> list[dict[str, Any]]:
-    order = np.argsort(scores)[::-1][:k]
-    return [{"label": labels[i], "confidence": round(float(scores[i]), 4)} for i in order]
+def _top(labels: list[str], scores: np.ndarray, count: int = 3) -> list[dict[str, Any]]:
+    order = np.argsort(scores)[::-1][:count]
+    return [{"label": labels[index], "confidence": round(float(scores[index]), 4)} for index in order]
+
+
+def _score_image(model: Classifier, image: Any) -> tuple[np.ndarray, dict[str, Any]]:
+    """Probabilités des classes pour une photo + ce que le détecteur a vu ("box", "person")."""
+    predict_image = getattr(model, "predict_image", None)
+    if predict_image is not None:  # pipeline avec détecteur : il lui faut l'image entière
+        return predict_image(image)
+    batch = preprocess.image_to_array(image, model.meta.preprocess)[np.newaxis]
+    return model.predict(batch)[0], {}
+
+
+def _score_audio(model: Classifier, audio: tuple[np.ndarray, int]) -> tuple[np.ndarray, float | None]:
+    """Probabilités des classes pour un son + début (en secondes) de la fenêtre la plus parlante."""
+    meta = model.meta
+    params = {**preprocess.AUDIO_DEFAULTS, **meta.preprocess}
+    sample_rate = int(params["sample_rate"])
+    samples = preprocess.resample(*audio, sample_rate)
+    windows = preprocess.split_windows(samples, params)
+    batch = np.stack([preprocess.log_mel(window, params) for window in windows])
+    per_window = model.predict(batch)  # (fenêtres, classes)
+    # un coup de feu d'une seconde dans un extrait de 30 s doit être vu :
+    # on garde, pour chaque classe, la fenêtre où elle est la plus probable
+    scores = per_window.max(axis=0)
+
+    candidates = [index for index, name in enumerate(meta.labels) if name != BACKGROUND]
+    if not candidates:
+        return scores, None
+    best_index = max(candidates, key=lambda index: scores[index])
+    start = preprocess.window_starts(len(samples), params)[int(per_window[:, best_index].argmax())]
+    return scores, round(start / sample_rate, 2)
 
 
 def run_task(task: str, model: Classifier, media: DecodedMedia, thresholds: Thresholds) -> TaskResult:
-    meta = model.meta
+    """Passe un média dans le modèle d'une tâche et décide du résultat selon les seuils."""
+    info: dict[str, Any] = {}
     offset = None
-    box = None
-    person = None
-
     if media.kind == "image":
-        predict_image = getattr(model, "predict_image", None)
-        if predict_image is not None:  # pipeline détecteur + classifieur : il lui faut l'image entière
-            scores, info = predict_image(media.image)
-            box = info.get("box")
-            person = info.get("person")
-        else:
-            batch = pp.image_to_array(media.image, meta.preprocess)[np.newaxis]
-            scores = model.predict(batch)[0]
+        scores, info = _score_image(model, media.image)
     else:
-        params = {**pp.AUDIO_DEFAULTS, **meta.preprocess}
-        samples, rate = media.audio
-        samples = pp.resample(samples, rate, int(params["sample_rate"]))
-        starts = pp.window_starts(len(samples), params)
-        windows = pp.split_windows(samples, params)
-        batch = np.stack([pp.log_mel(w, params) for w in windows])
-        per_window = model.predict(batch)  # (fenêtres, classes)
-        # un coup de feu d'une seconde dans un extrait de 30 s doit être vu :
-        # on garde, pour chaque classe, la fenêtre où elle est la plus probable
-        scores = per_window.max(axis=0)
-        non_bg = [i for i, name in enumerate(meta.labels) if name != BACKGROUND]
-        if non_bg:
-            best = max(non_bg, key=lambda i: scores[i])
-            offset = round(starts[int(per_window[:, best].argmax())] / int(params["sample_rate"]), 2)
+        scores, offset = _score_audio(model, media.audio)
 
+    meta = model.meta
     verify = frozenset(meta.extra.get("verify_labels", ()))
-    status, label, conf = _decide(task, meta.labels, scores, thresholds, verify)
+    status, label, confidence = _decide(meta.labels, scores, thresholds, verify)
+    significant = status != STATUS_NOTHING
     return TaskResult(
         task=task,
         status=status,
         label=label,
-        confidence=round(conf, 4),
+        confidence=round(confidence, 4),
         top=_top(meta.labels, scores),
         model_version=meta.version,
         demo=model.demo,
-        offset_seconds=offset if status != STATUS_NOTHING else None,
-        box=box if status != STATUS_NOTHING else None,
-        person=person,
+        offset_seconds=offset if significant else None,
+        box=info.get("box") if significant else None,
+        person=info.get("person"),
     )
 
 
@@ -141,13 +151,13 @@ def person_result(fauna: TaskResult, thresholds: Thresholds) -> TaskResult | Non
     """
     if fauna.person is None or fauna.person["confidence"] < thresholds.report:
         return None
-    conf = round(float(fauna.person["confidence"]), 4)
+    confidence = round(float(fauna.person["confidence"]), 4)
     return TaskResult(
         task=HUMAN_TASK,
-        status=STATUS_DETECTED if conf >= thresholds.confident else STATUS_TO_VERIFY,
+        status=STATUS_DETECTED if confidence >= thresholds.confident else STATUS_TO_VERIFY,
         label=HUMAN_LABEL,
-        confidence=conf,
-        top=[{"label": HUMAN_LABEL, "confidence": conf}],
+        confidence=confidence,
+        top=[{"label": HUMAN_LABEL, "confidence": confidence}],
         model_version=fauna.model_version,
         demo=fauna.demo,
         box=fauna.person["box"],

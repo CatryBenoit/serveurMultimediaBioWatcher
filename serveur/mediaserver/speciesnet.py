@@ -32,7 +32,7 @@ from typing import Any
 import numpy as np
 from PIL import Image
 
-from . import detection as det
+from . import detection
 
 IMG_SIZE = 480
 ROLLUP_THRESHOLD = 0.65          # constants.ROLLUP_THRESHOLD
@@ -64,11 +64,11 @@ class Tables:
         self.country = raw["country"]
         self.class_names: list[str] = list(raw["class_names"])          # un nom de sortie par sortie du classifieur
         self.taxon_names: list[str] = list(raw["taxon_names"])          # taxons des remontées (genre... règne)
-        self.levels = {lv: tuple(raw["levels"][lv]) for lv in ROLLUP_LEVELS}  # [début, fin[ dans taxon_names
+        self.levels = {level: tuple(raw["levels"][level]) for level in ROLLUP_LEVELS}  # [début, fin[ dans taxon_names
         n_classes, n_taxa = len(self.class_names), len(self.taxon_names)
         self.membership = np.zeros((n_classes, n_taxa), dtype=np.float32)
-        for label_idx, taxa in enumerate(raw["class_taxa"]):
-            self.membership[label_idx, taxa] = 1.0
+        for label_index, taxa in enumerate(raw["class_taxa"]):
+            self.membership[label_index, taxa] = 1.0
         self.class_blocked = np.zeros(n_classes, dtype=bool)
         self.class_blocked[raw["blocked_classes"]] = True
         self.taxon_blocked = np.zeros(n_taxa, dtype=bool)
@@ -76,9 +76,9 @@ class Tables:
         special = raw["special"]
         self.blank, self.human, self.vehicle = special["blank"], special["human"], special["vehicle"]
         self.animal_name, self.unknown_name = raw["animal_name"], raw["unknown_name"]
-        for lv, (start, end) in self.levels.items():
+        for level, (start, end) in self.levels.items():
             if not 0 <= start <= end <= n_taxa:
-                raise ValueError(f"speciesnet.json : niveau {lv} hors limites")
+                raise ValueError(f"speciesnet.json : niveau {level} hors limites")
 
     @classmethod
     def load(cls, path: Path) -> "Tables":
@@ -86,14 +86,14 @@ class Tables:
 
     def outputs(self) -> list[str]:
         """Tous les noms que l'ensemble peut renvoyer dans ce pays (hors blank / human / vehicle / unknown)."""
-        names = [n for i, n in enumerate(self.class_names)
-                 if not self.class_blocked[i] and i not in (self.blank, self.human, self.vehicle)]
-        names += [n for i, n in enumerate(self.taxon_names) if not self.taxon_blocked[i]]
+        names = [name for index, name in enumerate(self.class_names)
+                 if not self.class_blocked[index] and index not in (self.blank, self.human, self.vehicle)]
+        names += [name for index, name in enumerate(self.taxon_names) if not self.taxon_blocked[index]]
         names.append(self.animal_name)
-        return [n for n in dict.fromkeys(names) if n not in NOT_FAUNA]
+        return [name for name in dict.fromkeys(names) if name not in NOT_FAUNA]
 
 
-def crop_for_classifier(img: Image.Image, box: np.ndarray) -> np.ndarray:
+def crop_for_classifier(image: Image.Image, box: np.ndarray) -> np.ndarray:
     """Recadrage de SpeciesNet (`always_crop`) : (480, 480, 3) float32 dans [0, 1], RGB.
 
     Comme `SpeciesNetClassifier.preprocess` : boîte convertie en fractions
@@ -101,18 +101,18 @@ def crop_for_classifier(img: Image.Image, box: np.ndarray) -> np.ndarray:
     bilinéaire sans anti-crénelage, retour en entiers 8 bits par troncature
     (`convert_image_dtype`), puis division par 255.
     """
-    w, h = img.size
-    x1, y1, x2, y2 = (float(v) for v in box)
-    bw, bh = (x2 - x1) / w, (y2 - y1) / h
-    xmin = round((x1 + x2) / 2 / w - bw / 2, OUTPUT_NUM_DECIMALS)
-    ymin = round((y1 + y2) / 2 / h - bh / 2, OUTPUT_NUM_DECIMALS)
-    bw, bh = round(bw, OUTPUT_NUM_DECIMALS), round(bh, OUTPUT_NUM_DECIMALS)
-    top, left = int(ymin * h), int(xmin * w)
-    rgb = np.asarray(img.convert("RGB"))
-    crop = rgb[top:top + int(bh * h), left:left + int(bw * w)]
+    width, height = image.size
+    box_left, box_top, box_right, box_bottom = (float(value) for value in box)
+    box_width, box_height = (box_right - box_left) / width, (box_bottom - box_top) / height
+    left_ratio = round((box_left + box_right) / 2 / width - box_width / 2, OUTPUT_NUM_DECIMALS)
+    top_ratio = round((box_top + box_bottom) / 2 / height - box_height / 2, OUTPUT_NUM_DECIMALS)
+    box_width, box_height = round(box_width, OUTPUT_NUM_DECIMALS), round(box_height, OUTPUT_NUM_DECIMALS)
+    top, left = int(top_ratio * height), int(left_ratio * width)
+    pixels = np.asarray(image.convert("RGB"))
+    crop = pixels[top:top + int(box_height * height), left:left + int(box_width * width)]
     if crop.size == 0:
         raise ValueError(f"boîte vide après recadrage : {box}")
-    resized = det.resize_bilinear(crop.astype(np.float32) / 255.0, IMG_SIZE, IMG_SIZE)
+    resized = detection.resize_bilinear(crop.astype(np.float32) / 255.0, IMG_SIZE, IMG_SIZE)
     as_uint8 = np.clip(resized * np.float32(255.999), 0, 255).astype(np.uint8)  # troncature, comme torchvision
     return as_uint8.astype(np.float32) / 255.0
 
@@ -122,68 +122,59 @@ def _rollup(rollup_scores: np.ndarray, tables: Tables, levels: tuple[str, ...], 
     for level in levels:
         start, end = tables.levels[level]
         best, best_score = None, 0.0
-        for i in range(start, end):  # même ordre que SpeciesNet, égalités départagées pareil
-            score = float(rollup_scores[i])
-            if score > best_score and not tables.taxon_blocked[i]:
-                best, best_score = i, score
+        for taxon_index in range(start, end):  # même ordre que SpeciesNet, égalités départagées pareil
+            score = float(rollup_scores[taxon_index])
+            if score > best_score and not tables.taxon_blocked[taxon_index]:
+                best, best_score = taxon_index, score
         if best is not None and best_score > threshold:
             return Outcome(tables.taxon_names[best], best_score, f"classifier+rollup_to_{level}")
     return None
 
 
-def _geofence(top: int, top_score: float, rollup_scores: np.ndarray, tables: Tables) -> Outcome:
+def _geofence(top_class: int, top_score: float, rollup_scores: np.ndarray, tables: Tables) -> Outcome:
     """geofence_animal_classification : espèce absente du pays -> remontée à la famille ou au-dessus."""
-    if not tables.class_blocked[top]:
-        return Outcome(tables.class_names[top], top_score, "classifier")
+    if not tables.class_blocked[top_class]:
+        return Outcome(tables.class_names[top_class], top_score, "classifier")
     rollup = _rollup(rollup_scores, tables, GEOFENCE_LEVELS, top_score - 1e-10)
     if rollup is not None:
         return Outcome(rollup.name, rollup.score, "classifier+geofence+" + rollup.source[len("classifier+"):])
     return Outcome(tables.unknown_name, top_score, "classifier+geofence+rollup_failed")
 
 
-def combine(probs: np.ndarray, det_label: str, det_conf: float, tables: Tables) -> Outcome:
+def combine(probabilities: np.ndarray, detector_label: str, detector_confidence: float, tables: Tables) -> Outcome:
     """combine_predictions de SpeciesNet pour une boîte : probabilités du classifieur + détection."""
-    probs = np.asarray(probs, dtype=np.float32)
-    top = int(np.argmax(probs))
-    top_score = float(probs[top])
-    top_name = tables.class_names[top]
+    probabilities = np.asarray(probabilities, dtype=np.float32)
+    top_class = int(np.argmax(probabilities))
+    top_score = float(probabilities[top_class])
+    top_name = tables.class_names[top_class]
     special = {tables.blank, tables.human, tables.vehicle}
 
-    if det_label == "human":
-        if det_conf > 0.7:
-            return Outcome("human", det_conf, "detector")
-        if det_conf > 0.2 and top in (tables.human, tables.vehicle) and top_score > 0.5:
+    if detector_label == "human":
+        if detector_confidence > 0.7:
+            return Outcome("human", detector_confidence, "detector")
+        if detector_confidence > 0.2 and top_class in (tables.human, tables.vehicle) and top_score > 0.5:
             return Outcome("human", top_score, "classifier")
 
-    if det_label == "vehicle":
-        if det_conf > 0.2 and top == tables.human and top_score > 0.5:
+    if detector_label == "vehicle":
+        if detector_confidence > 0.2 and top_class == tables.human and top_score > 0.5:
             return Outcome("human", top_score, "classifier")
-        if det_conf > 0.7:
-            return Outcome("vehicle", det_conf, "detector")
-        if det_conf > 0.2 and top == tables.vehicle and top_score > 0.4:
+        if detector_confidence > 0.7:
+            return Outcome("vehicle", detector_confidence, "detector")
+        if detector_confidence > 0.2 and top_class == tables.vehicle and top_score > 0.4:
             return Outcome("vehicle", top_score, "classifier")
 
-    rollup_scores = probs @ tables.membership
-    if det_conf < 0.2 and top == tables.blank and top_score > 0.5:
+    rollup_scores = probabilities @ tables.membership
+    if detector_confidence < 0.2 and top_class == tables.blank and top_score > 0.5:
         return Outcome(top_name, top_score, "classifier")
-    if top == tables.blank and top_score > 0.99:
+    if top_class == tables.blank and top_score > 0.99:
         return Outcome(top_name, top_score, "classifier")
-    if top not in special:
-        if top_score > 0.8 or (top_score > 0.65 and det_label == "animal" and det_conf > 0.2):
-            return _geofence(top, top_score, rollup_scores, tables)
+    if top_class not in special:
+        if top_score > 0.8 or (top_score > 0.65 and detector_label == "animal" and detector_confidence > 0.2):
+            return _geofence(top_class, top_score, rollup_scores, tables)
 
     rollup = _rollup(rollup_scores, tables, ROLLUP_LEVELS, ROLLUP_THRESHOLD)
     if rollup is not None:
         return rollup
-    if det_label == "animal" and det_conf > 0.5:
-        return Outcome(tables.animal_name, det_conf, "detector")
+    if detector_label == "animal" and detector_confidence > 0.5:
+        return Outcome(tables.animal_name, detector_confidence, "detector")
     return Outcome(tables.unknown_name, top_score, "classifier")
-
-
-def best_detection(detections: list[det.Detection], animal_class: int = 0,
-                   threshold: float = DETECTION_THRESHOLD) -> det.Detection | None:
-    """Boîte d'animal la plus sûre que SpeciesNet aurait classée (confiance >= 0,1), sinon None."""
-    for d in detections:  # triées par confiance décroissante
-        if d.cls == animal_class and d.confidence >= threshold:
-            return d
-    return None

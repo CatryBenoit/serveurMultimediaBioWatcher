@@ -85,7 +85,7 @@ async def test_queue_keeps_most_recent():
     for i in range(3):
         client.submit("fauna", WHEN, {"n": i})
     assert client.dropped == 1
-    remaining = [client.queue.get_nowait().line for _ in range(2)]
+    remaining = [client.queue.get_nowait() for _ in range(2)]
     assert '"n":1' in remaining[0] and '"n":2' in remaining[1]
 
 

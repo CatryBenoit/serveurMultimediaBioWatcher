@@ -36,8 +36,8 @@ Serveurmultimedia/
 │   │   ├── storage.py      conservation des médias où quelque chose a été détecté
 │   │   └── config.py       variables d'environnement, seuils
 │   ├── models/             <tâche>/model.onnx + meta.json (écrits par training/)
-│   ├── tests/              pytest (147 tests, dont bout en bout WebSocket -> faux serveur central)
-│   │   └── acceptation/    tests d'acceptation Gherkin, un fichier par feature
+│   ├── tests/              pytest (127 tests, dont bout en bout WebSocket -> faux serveur central)
+│   │   └── acceptation/    tests d'acceptation Gherkin (behave, 20 scénarios)
 │   ├── tools/client.py     simule l'appli mobile
 │   ├── tools/fake_central.py  faux serveur Java pour développer seul
 │   └── Dockerfile
@@ -125,24 +125,27 @@ entraînés, on les ajuste avec `training/evaluate.py`.
 
 ```bash
 cd serveur
-python -m pytest -q                      # tous les tests
-python -m pytest tests/acceptation -v    # seulement les tests d'acceptation
-python -m pytest tests/acceptation/test_identification_faune.py -v    # une seule feature
+python -m pytest -q    # tests unitaires et de bout en bout
+python -m behave       # tests d'acceptation
+python -m behave tests/acceptation/features/detection_fumee.feature    # une seule feature
+python -m behave -n "Envois simultanés"    # un seul scénario
 ```
 
-Les tests d'acceptation (pytest-bdd) sont séparés par feature :
+Les tests d'acceptation (behave) sont séparés par feature :
 
-| feature (`tests/acceptation/features/`) | test (`tests/acceptation/`) | scénarios |
+| feature (`tests/acceptation/features/`) | étapes (`features/steps/`) | scénarios |
 |---|---|---|
-| `analyse_multimedia.feature` | `test_analyse_multimedia.py` | 9 |
-| `dentification_faune.feature` | `test_identification_faune.py` | 4 |
-| `detection_sons_anormaux.feature` | `test_detection_sons_anormaux.py` | 2 |
-| `detection_fumee.feature` | `test_detection_fumee.py` | 1 |
+| `analyse_multimedia.feature` | `etapes_analyse.py` | 9 |
+| `dentification_faune.feature` | `etapes_faune.py` | 4 |
+| `detection_sons_anormaux.feature` | `etapes_sons.py` | 2 |
+| `detection_fumee.feature` | `etapes_fumee.py` | 1 |
 
 Ces `.feature` ne contiennent que ce que fait le serveur multimédia : analyser, répondre,
 conserver le média, transmettre au serveur central. Les alertes, les notifications et le
 tableau de bord sont décrits dans le dépôt `acceptancetests` et se testent côté API et site.
-Les étapes communes sont dans `conftest.py`, le serveur et les faux modèles dans `monde.py`.
+Les étapes communes sont dans `etapes_communes.py`, le serveur et les faux modèles dans `monde.py`.
+behave met en commun toutes les étapes : une même phrase ne peut être définie qu'une fois.
+Dans IntelliJ ou PyCharm : choisir `behave` dans les réglages BDD, puis cliquer sur ▶ dans le `.feature`.
 
 ## Ce que doivent faire les autres parties
 

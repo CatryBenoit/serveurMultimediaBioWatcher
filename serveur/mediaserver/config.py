@@ -123,10 +123,10 @@ class Config:
     def from_env(cls) -> "Config":
         thresholds = {}
         for task, default in DEFAULT_THRESHOLDS.items():
-            up = task.upper()
+            task_upper = task.upper()
             thresholds[task] = Thresholds(
-                report=_env_float(f"MEDIA_{up}_REPORT", default.report),
-                confident=_env_float(f"MEDIA_{up}_CONFIDENT", default.confident),
+                report=_env_float(f"MEDIA_{task_upper}_REPORT", default.report),
+                confident=_env_float(f"MEDIA_{task_upper}_CONFIDENT", default.confident),
                 by_label={label: _env_float(f"MEDIA_{label.upper()}_CONFIDENT", value)
                           for label, value in default.by_label.items()},
             )

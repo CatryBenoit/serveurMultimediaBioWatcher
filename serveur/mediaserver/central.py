@@ -23,7 +23,6 @@ import asyncio
 import json
 import logging
 import re
-from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -36,18 +35,18 @@ RESPONSE_TIMEOUT = 10.0
 RECONNECT_MIN, RECONNECT_MAX = 1.0, 30.0
 
 
-def format_date(dt: datetime) -> str:
+def format_date(date: datetime) -> str:
     """Format attendu par LocalDateTime.parse côté Java : 2026-11-04T19:51:27."""
-    return dt.strftime("%Y-%m-%dT%H:%M:%S")
+    return date.strftime("%Y-%m-%dT%H:%M:%S")
 
 
 def _no_spaces(value: Any) -> Any:
     if isinstance(value, str):
         return _WHITESPACE.sub("_", value.strip())
     if isinstance(value, dict):
-        return {k: _no_spaces(v) for k, v in value.items()}
+        return {key: _no_spaces(item) for key, item in value.items()}
     if isinstance(value, list):
-        return [_no_spaces(v) for v in value]
+        return [_no_spaces(item) for item in value]
     return value
 
 
@@ -64,18 +63,12 @@ def build_store_analysis(analysis_type: str, date: datetime, payload: dict[str, 
     return f"STOREANALYSIS {analysis_type} {format_date(date)} {encode_value(payload)}"
 
 
-@dataclass
-class Pending:
-    line: str
-    attempts: int = 0
-
-
 class CentralClient:
     def __init__(self, host: str, port: int, queue_size: int = 1000, enabled: bool = True):
         self.host = host
         self.port = port
         self.enabled = enabled
-        self.queue: asyncio.Queue[Pending] = asyncio.Queue(maxsize=queue_size)
+        self.queue: asyncio.Queue[str] = asyncio.Queue(maxsize=queue_size)
         self.connected = False
         self.sent = 0
         self.rejected = 0
@@ -97,7 +90,7 @@ class CentralClient:
             self.queue.get_nowait()
             self.dropped += 1
             log.error("file vers le serveur central pleine, un résultat ancien est perdu")
-        self.queue.put_nowait(Pending(line))
+        self.queue.put_nowait(line)
         return True
 
     async def start(self) -> None:
@@ -146,10 +139,10 @@ class CentralClient:
                 self.connected = True
                 log.info("connecté au serveur central %s:%d", self.host, self.port)
                 return
-            except (OSError, asyncio.TimeoutError) as exc:
+            except (OSError, asyncio.TimeoutError) as error:
                 self.connected = False
                 log.warning("serveur central %s:%d injoignable (%s), nouvel essai dans %.0f s",
-                            self.host, self.port, exc, delay)
+                            self.host, self.port, error, delay)
                 await asyncio.sleep(delay)
                 delay = min(delay * 2, RECONNECT_MAX)
 
@@ -174,27 +167,26 @@ class CentralClient:
 
     async def _run(self) -> None:
         while True:
-            item = await self.queue.get()
+            line = await self.queue.get()
             self._in_flight = True
             try:
                 while True:
                     if not self.connected:
                         await self._connect()
                     try:
-                        answer = await self._send(item.line)
+                        answer = await self._send(line)
                         break
-                    except (OSError, ConnectionError, asyncio.TimeoutError) as exc:
+                    except (OSError, ConnectionError, asyncio.TimeoutError) as error:
                         # la ligne n'a peut-être pas été reçue : on se reconnecte et on la renvoie
-                        item.attempts += 1
-                        log.warning("échec d'envoi au serveur central (%s), reconnexion", exc)
+                        log.warning("échec d'envoi au serveur central (%s), reconnexion", error)
                         await self._close()
                 if answer.startswith("OK"):
                     self.sent += 1
-                    log.debug("central <- %s : %s", item.line[:80], answer)
+                    log.debug("central <- %s : %s", line[:80], answer)
                 else:
                     # refus du serveur (paramètres invalides...) : renvoyer ne servirait à rien
                     self.rejected += 1
-                    log.error("le serveur central refuse [%s] : %s", item.line, answer)
+                    log.error("le serveur central refuse [%s] : %s", line, answer)
             finally:
                 self._in_flight = False
                 self.queue.task_done()

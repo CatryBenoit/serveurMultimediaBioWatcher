@@ -5,13 +5,13 @@ from PIL import Image
 
 import io
 
-from mediaserver.annotate import COLORS, Found, annotate, annotate_all, annotated_jpeg, display_name
+from mediaserver.annotate import COLORS, Found, annotate_all, annotated_jpeg, display_name
 from mediaserver.storage import MediaStorage
 
 
 def test_box_is_drawn_and_original_untouched():
     img = Image.new("RGB", (400, 300), (40, 40, 40))
-    out = annotate(img, [0.25, 0.4, 0.75, 0.9], "tapir_terrestre", 0.93, "detected")
+    out = annotate_all(img, [Found([0.25, 0.4, 0.75, 0.9], "tapir_terrestre", 0.93, "detected")])
     assert out.size == img.size and img.getpixel((100, 270)) == (40, 40, 40)
     assert out.getpixel((100, 270)) == COLORS["detected"]  # bord gauche du cadre
     assert out.getpixel((200, 200)) == (40, 40, 40)        # intérieur du cadre inchangé
@@ -19,8 +19,8 @@ def test_box_is_drawn_and_original_untouched():
 
 def test_small_detection_gets_a_zoom_inset():
     img = Image.new("RGB", (800, 600), (40, 40, 40))
-    big = np.asarray(annotate(img, [0.4, 0.4, 0.6, 0.6], "smoke", 0.6, "detected"))
-    small = np.asarray(annotate(img, [0.10, 0.70, 0.11, 0.71], "smoke", 0.3, "to_verify"))
+    big = np.asarray(annotate_all(img, [Found([0.4, 0.4, 0.6, 0.6], "smoke", 0.6, "detected")]))
+    small = np.asarray(annotate_all(img, [Found([0.10, 0.70, 0.11, 0.71], "smoke", 0.3, "to_verify")]))
     # la loupe va dans le coin opposé (en haut à droite) et porte la couleur « à vérifier »
     corner = small[:250, -280:]
     assert (corner == COLORS["to_verify"]).all(axis=-1).any()

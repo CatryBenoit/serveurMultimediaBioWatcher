@@ -39,6 +39,11 @@ def etiquette(nom: str) -> str:
     return CLASSES.get(nom, nom.replace(" ", "_"))
 
 
+def verifier(obtenu, attendu) -> None:
+    """behave n'affiche pas les valeurs d'un `assert` : on les met dans le message."""
+    assert obtenu == attendu, f"obtenu : {obtenu!r}, attendu : {attendu!r}"
+
+
 def photo(couleur=ROUGE) -> bytes:
     buf = io.BytesIO()
     Image.new("RGB", (64, 48), couleur).save(buf, "JPEG")

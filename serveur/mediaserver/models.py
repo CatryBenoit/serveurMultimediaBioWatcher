@@ -42,8 +42,8 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from . import detection as det
-from . import preprocess as pp
+from . import detection
+from . import preprocess
 from .config import TASK_MEDIA, TASKS
 
 log = logging.getLogger(__name__)
@@ -52,9 +52,9 @@ BACKGROUND = "background"
 
 
 def softmax(logits: np.ndarray) -> np.ndarray:
-    z = logits - logits.max(axis=1, keepdims=True)
-    e = np.exp(z)
-    return e / e.sum(axis=1, keepdims=True)
+    shifted = logits - logits.max(axis=1, keepdims=True)
+    exponentials = np.exp(shifted)
+    return exponentials / exponentials.sum(axis=1, keepdims=True)
 
 
 @dataclass
@@ -79,7 +79,7 @@ class ModelMeta:
             preprocess=dict(raw.get("preprocess", {})),
             version=str(raw.get("version", "dev")),
             output=raw.get("output", "logits"),
-            extra={k: v for k, v in raw.items() if k not in known},
+            extra={key: value for key, value in raw.items() if key not in known},
         )
 
 
@@ -101,18 +101,18 @@ class OnnxClassifier:
         self.session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
         self.input_name = self.session.get_inputs()[0].name
         out_shape = self.session.get_outputs()[0].shape
-        n_out = out_shape[-1] if out_shape else None
-        if isinstance(n_out, int) and n_out != len(meta.labels):
+        output_count = out_shape[-1] if out_shape else None
+        if isinstance(output_count, int) and output_count != len(meta.labels):
             raise ValueError(
-                f"{model_path}: le modèle a {n_out} sorties mais meta.json liste {len(meta.labels)} classes"
+                f"{model_path}: le modèle a {output_count} sorties mais meta.json liste {len(meta.labels)} classes"
             )
 
     def predict(self, batch: np.ndarray) -> np.ndarray:
-        out = self.session.run(None, {self.input_name: batch.astype(np.float32)})[0]
-        if out.ndim != 2 or out.shape[1] != len(self.meta.labels):
-            raise ValueError(f"sortie du modèle {self.meta.task} de forme {out.shape}, "
+        output = self.session.run(None, {self.input_name: batch.astype(np.float32)})[0]
+        if output.ndim != 2 or output.shape[1] != len(self.meta.labels):
+            raise ValueError(f"sortie du modèle {self.meta.task} de forme {output.shape}, "
                              f"{len(self.meta.labels)} classes attendues")
-        return out if self.meta.output == "probabilities" else softmax(out)
+        return output if self.meta.output == "probabilities" else softmax(output)
 
 
 PIPELINE_DETECT_CLASSIFY = "detect_classify"
@@ -125,28 +125,79 @@ class YoloDetector:
     def __init__(self, path: Path, params: dict[str, Any]):
         import onnxruntime as ort
 
-        self.params = {**det.DETECTOR_DEFAULTS, **params}
+        self.params = {**detection.DETECTOR_DEFAULTS, **params}
         self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
         self.input_name = self.session.get_inputs()[0].name
 
-    def __call__(self, img) -> list[det.Detection]:
-        lb = det.letterbox(img, self.params)
-        raw = self.session.run(None, {self.input_name: lb.array})[0]
+    def __call__(self, image) -> list[detection.Detection]:
+        letterboxed = detection.letterbox(image, self.params)
+        raw = self.session.run(None, {self.input_name: letterboxed.array})[0]
         if self.params.get("format") == "yolov5":  # MegaDetector v5 (SpeciesNet)
-            size = (lb.array.shape[3], lb.array.shape[2])
-            return det.decode_yolov5(raw, img.size, size, float(self.params["min_conf"]))
-        return det.decode_yolo(raw, lb, img.size, float(self.params["min_conf"]))
+            size = (letterboxed.array.shape[3], letterboxed.array.shape[2])
+            return detection.decode_yolov5(raw, image.size, size, float(self.params["min_conf"]))
+        return detection.decode_yolo(raw, letterboxed, image.size, float(self.params["min_conf"]))
 
 
-def _with_person(info: dict[str, Any], found: list[det.Detection], params: dict[str, Any], img) -> dict[str, Any]:
-    """Ajoute à `info` la personne vue par le détecteur de faune : {"person": {"confidence", "box"}}."""
-    person = det.best_person(found, det.person_class(params), int(params["animal_class"]))
-    if person is not None:
-        info["person"] = {"confidence": person.confidence, "box": det.normalized_box(person.box, img.size)}
-    return info
+class ImagePipeline:
+    """Base des pipelines avec détecteur : fichiers du dossier, paramètres, sessions ONNX.
+
+    `files` liste les fichiers nécessaires : (bloc de meta.json, clé, nom par défaut).
+    """
+
+    demo = False
+    files: tuple[tuple[str, str, str], ...] = (("detector", "file", "detector.onnx"),)
+
+    def __init__(self, folder: Path, meta: ModelMeta):
+        if not meta.labels or meta.labels[0] != BACKGROUND:
+            raise ValueError(f"{folder}: la première classe d'un pipeline doit être '{BACKGROUND}'")
+        missing = self.missing_files(folder, meta)
+        if missing:
+            raise FileNotFoundError(f"pipeline {meta.task} : fichier(s) introuvable(s) {', '.join(missing)}")
+        self.meta = meta
+        self.paths = self.file_paths(folder, meta)
+        self.detector_params = {**detection.DETECTOR_DEFAULTS, **meta.extra.get("detector", {})}
+        self.detector = YoloDetector(self.paths[0], self.detector_params)
+
+    @classmethod
+    def file_paths(cls, folder: Path, meta: ModelMeta) -> list[Path]:
+        return [folder / meta.extra.get(block, {}).get(key, default) for block, key, default in cls.files]
+
+    @classmethod
+    def missing_files(cls, folder: Path, meta: ModelMeta) -> list[str]:
+        return [str(path) for path in cls.file_paths(folder, meta) if not path.is_file()]
+
+    def _load_classifier(self, n_classes: int) -> None:
+        """Ouvre le classifieur (deuxième fichier) et vérifie son nombre de sorties."""
+        import onnxruntime as ort
+
+        self.classifier_params = dict(self.meta.extra.get("classifier", {}))
+        self.classifier = ort.InferenceSession(str(self.paths[1]), providers=["CPUExecutionProvider"])
+        self.n_classes = n_classes
+        output_count = (self.classifier.get_outputs()[0].shape or [None])[-1]
+        if isinstance(output_count, int) and output_count != n_classes:
+            raise ValueError(f"{self.paths[1]}: le classifieur a {output_count} sorties, "
+                             f"{n_classes} classes attendues")
+
+    def _run_classifier(self, batch: np.ndarray) -> np.ndarray:
+        """Probabilités du classifieur pour une seule image (1, ...)."""
+        output = self.classifier.run(None, {self.classifier.get_inputs()[0].name: batch})[0]
+        if output.ndim != 2 or output.shape[1] != self.n_classes:
+            raise ValueError(f"sortie du classifieur de forme {output.shape}")
+        return output[0] if self.classifier_params.get("output") == "probabilities" else softmax(output)[0]
+
+    def _person_info(self, found: list[detection.Detection], image) -> dict[str, Any]:
+        """Personne vue par le détecteur de faune : {"person": {"confidence", "box"}}, sinon {}."""
+        person = detection.best_person(found, detection.person_class(self.detector_params),
+                                       int(self.detector_params["animal_class"]))
+        if person is None:
+            return {}
+        return {"person": {"confidence": person.confidence, "box": detection.normalized_box(person.box, image.size)}}
+
+    def predict(self, batch: np.ndarray) -> np.ndarray:
+        raise TypeError("un pipeline avec détecteur analyse une image entière : utiliser predict_image")
 
 
-class DetectPipeline:
+class DetectPipeline(ImagePipeline):
     """Détecteur seul (fumée avec Pyronear) : la boîte la plus sûre donne le résultat.
 
     labels = [background, <objet>] ; probabilités = [1 - confiance, confiance]
@@ -156,35 +207,26 @@ class DetectPipeline:
     brouillard, pas un départ de feu.
     """
 
-    demo = False
-
     def __init__(self, folder: Path, meta: ModelMeta):
         if len(meta.labels) != 2 or meta.labels[0] != BACKGROUND:
             raise ValueError(f"{folder}: un détecteur seul attend labels = ['{BACKGROUND}', '<objet>']")
-        self.meta = meta
-        params = dict(meta.extra.get("detector", {}))
-        path = folder / params.get("file", "detector.onnx")
-        if not path.is_file():
-            raise FileNotFoundError(f"pipeline {meta.task} : fichier introuvable {path}")
-        self.detector = YoloDetector(path, params)
-        self.target_class = int(params.get("target_class", 0))
-        self.max_box_width = float(params.get("max_box_width", 1.0))
+        super().__init__(folder, meta)
+        self.target_class = int(self.detector_params.get("target_class", 0))
+        self.max_box_width = float(self.detector_params.get("max_box_width", 1.0))
 
-    def predict(self, batch: np.ndarray) -> np.ndarray:
-        raise TypeError("un détecteur analyse une image entière : utiliser predict_image")
-
-    def predict_image(self, img) -> tuple[np.ndarray, dict[str, Any]]:
-        width = img.size[0]
-        best = next((d for d in self.detector(img)  # déjà triées par confiance
-                     if d.cls == self.target_class and (d.box[2] - d.box[0]) < self.max_box_width * width),
+    def predict_image(self, image) -> tuple[np.ndarray, dict[str, Any]]:
+        width = image.size[0]
+        best = next((detected for detected in self.detector(image)  # déjà triées par confiance
+                     if detected.cls == self.target_class
+                     and (detected.box[2] - detected.box[0]) < self.max_box_width * width),
                     None)
         if best is None:
             return np.array([1.0, 0.0], dtype=np.float32), {}
         scores = np.array([1.0 - best.confidence, best.confidence], dtype=np.float32)
-        return scores, {"box": det.normalized_box(best.box, img.size)}
+        return scores, {"box": detection.normalized_box(best.box, image.size)}
 
 
-class DetectClassifyPipeline:
+class DetectClassifyPipeline(ImagePipeline):
     """Détecteur puis classifieur (DeepFaune) : trouve l'animal, le recadre, nomme l'espèce.
 
     Les probabilités renvoyées combinent les deux étapes :
@@ -195,60 +237,37 @@ class DetectClassifyPipeline:
     plus faible, que les seuils de la tâche transforment en « à vérifier ».
     """
 
-    demo = False
+    files = ImagePipeline.files + (("classifier", "file", "classifier.onnx"),)
 
     def __init__(self, folder: Path, meta: ModelMeta):
-        import onnxruntime as ort
+        super().__init__(folder, meta)
+        self._load_classifier(len(meta.labels) - 1)  # le classifieur ne connaît pas background
 
-        if not meta.labels or meta.labels[0] != BACKGROUND:
-            raise ValueError(f"{folder}: la première classe d'un pipeline doit être '{BACKGROUND}'")
-        self.meta = meta
-        self.detector_params = {**det.DETECTOR_DEFAULTS, **meta.extra.get("detector", {})}
-        self.classifier_params = dict(meta.extra.get("classifier", {}))
-        paths = [folder / self.detector_params.get("file", "detector.onnx"),
-                 folder / self.classifier_params.get("file", "classifier.onnx")]
-        missing = [str(p) for p in paths if not p.is_file()]
-        if missing:
-            raise FileNotFoundError(f"pipeline {meta.task} : fichier(s) introuvable(s) {', '.join(missing)} "
-                                    "(lancer training/export_deepfaune.py)")
-        self.detector = YoloDetector(paths[0], self.detector_params)
-        self.classifier = ort.InferenceSession(str(paths[1]), providers=["CPUExecutionProvider"])
-        n_out = (self.classifier.get_outputs()[0].shape or [None])[-1]
-        if isinstance(n_out, int) and n_out != len(meta.labels) - 1:
-            raise ValueError(f"{folder}: le classifieur a {n_out} sorties mais meta.json liste "
-                             f"{len(meta.labels) - 1} espèces (hors {BACKGROUND})")
-
-    def predict(self, batch: np.ndarray) -> np.ndarray:
-        raise TypeError("un pipeline détecteur + classifieur analyse une image entière : utiliser predict_image")
-
-    def detect(self, img) -> tuple[list[det.Detection], det.Detection | None]:
-        found = self.detector(img)
-        best = det.best_animal(found, float(self.detector_params["threshold"]),
-                               int(self.detector_params["animal_class"]))
+    def detect(self, image) -> tuple[list[detection.Detection], detection.Detection | None]:
+        found = self.detector(image)
+        best = detection.best_animal(found, float(self.detector_params["threshold"]),
+                                     int(self.detector_params["animal_class"]))
         return found, best
 
     def classify(self, crop) -> np.ndarray:
         """Probabilités des espèces (sans background) pour un animal recadré."""
-        x = pp.image_to_array(crop, self.classifier_params.get("preprocess", {}))[np.newaxis]
-        out = self.classifier.run(None, {self.classifier.get_inputs()[0].name: x})[0]
-        if out.ndim != 2 or out.shape[1] != len(self.meta.labels) - 1:
-            raise ValueError(f"sortie du classifieur de forme {out.shape}")
-        return out[0] if self.classifier_params.get("output") == "probabilities" else softmax(out)[0]
+        batch = preprocess.image_to_array(crop, self.classifier_params.get("preprocess", {}))[np.newaxis]
+        return self._run_classifier(batch)
 
-    def predict_image(self, img) -> tuple[np.ndarray, dict[str, Any]]:
+    def predict_image(self, image) -> tuple[np.ndarray, dict[str, Any]]:
         scores = np.zeros(len(self.meta.labels), dtype=np.float32)
-        found, best = self.detect(img)
-        info = _with_person({}, found, self.detector_params, img)
+        found, best = self.detect(image)
+        info = self._person_info(found, image)
         if best is None:
             scores[0] = 1.0
             return scores, info
-        species = self.classify(det.crop_square(img, best.box))
+        species = self.classify(detection.crop_square(image, best.box))
         scores[0] = 1.0 - best.confidence
         scores[1:] = best.confidence * species
-        return scores, {**info, "box": det.normalized_box(best.box, img.size)}
+        return scores, {**info, "box": detection.normalized_box(best.box, image.size)}
 
 
-class SpeciesNetPipeline:
+class SpeciesNetPipeline(ImagePipeline):
     """MegaDetector v5 + classifieur SpeciesNet + règles de l'ensemble (faune de Guyane).
 
     Détails dans `speciesnet.py`. Probabilités renvoyées : le nom choisi par
@@ -257,73 +276,50 @@ class SpeciesNetPipeline:
     personne vue par MegaDetector est signalée à part, voir analysis.person_result).
     """
 
-    demo = False
+    files = DetectClassifyPipeline.files + (("classifier", "tables", "speciesnet.json"),)
 
     def __init__(self, folder: Path, meta: ModelMeta):
-        import onnxruntime as ort
+        from . import speciesnet
 
-        from . import speciesnet as sn
-
-        if not meta.labels or meta.labels[0] != BACKGROUND:
-            raise ValueError(f"{folder}: la première classe d'un pipeline doit être '{BACKGROUND}'")
-        self.meta = meta
-        self.detector_params = {**det.DETECTOR_DEFAULTS, **meta.extra.get("detector", {})}
-        self.classifier_params = dict(meta.extra.get("classifier", {}))
-        paths = [folder / self.detector_params.get("file", "detector.onnx"),
-                 folder / self.classifier_params.get("file", "classifier.onnx"),
-                 folder / self.classifier_params.get("tables", "speciesnet.json")]
-        missing = [str(p) for p in paths if not p.is_file()]
-        if missing:
-            raise FileNotFoundError(f"pipeline {meta.task} : fichier(s) introuvable(s) {', '.join(missing)} "
-                                    "(lancer training/export_speciesnet.py)")
-        self.detector = YoloDetector(paths[0], self.detector_params)
-        self.classifier = ort.InferenceSession(str(paths[1]), providers=["CPUExecutionProvider"])
-        self.tables = sn.Tables.load(paths[2])
-        n_out = (self.classifier.get_outputs()[0].shape or [None])[-1]
-        if isinstance(n_out, int) and n_out != len(self.tables.class_names):
-            raise ValueError(f"{folder}: le classifieur a {n_out} sorties mais speciesnet.json "
-                             f"en décrit {len(self.tables.class_names)}")
-        self.index = {name: i for i, name in enumerate(meta.labels)}
-        unknown = [n for n in self.tables.outputs() if n not in self.index]
+        super().__init__(folder, meta)
+        self.tables = speciesnet.Tables.load(self.paths[2])
+        self._load_classifier(len(self.tables.class_names))
+        self.index = {name: index for index, name in enumerate(meta.labels)}
+        unknown = [name for name in self.tables.outputs() if name not in self.index]
         if unknown:
             raise ValueError(f"{folder}: meta.json ne liste pas {len(unknown)} sortie(s) possible(s), "
                              f"par exemple {unknown[:3]}")
 
-    def predict(self, batch: np.ndarray) -> np.ndarray:
-        raise TypeError("un pipeline détecteur + classifieur analyse une image entière : utiliser predict_image")
-
     def classify(self, crop: np.ndarray) -> np.ndarray:
         """Probabilités des 2 509 classes de SpeciesNet pour un recadrage (480, 480, 3)."""
-        x = crop[np.newaxis].astype(np.float32)
-        out = self.classifier.run(None, {self.classifier.get_inputs()[0].name: x})[0]
-        if out.ndim != 2 or out.shape[1] != len(self.tables.class_names):
-            raise ValueError(f"sortie du classifieur de forme {out.shape}")
-        return softmax(out)[0]
+        return self._run_classifier(crop[np.newaxis].astype(np.float32))
 
-    def analyse(self, img, found: list[det.Detection] | None = None):
+    def analyse(self, image, found: list[detection.Detection] | None = None):
         """(détection retenue ou None, résultat de l'ensemble ou None) : utile à la vérification de l'export."""
-        from . import speciesnet as sn
+        from . import speciesnet
 
-        best = sn.best_detection(self.detector(img) if found is None else found,
-                                 int(self.detector_params["animal_class"]),
-                                 float(self.detector_params.get("classify_threshold", sn.DETECTION_THRESHOLD)))
+        if found is None:
+            found = self.detector(image)
+        threshold = float(self.detector_params.get("classify_threshold", speciesnet.DETECTION_THRESHOLD))
+        best = detection.best_animal(found, threshold, int(self.detector_params["animal_class"]), inclusive=True)
         if best is None:
             return None, None
-        probs = self.classify(sn.crop_for_classifier(img, best.box))
-        return best, sn.combine(probs, sn.DETECTOR_LABELS[best.cls], best.confidence, self.tables)
+        probabilities = self.classify(speciesnet.crop_for_classifier(image, best.box))
+        detector_label = speciesnet.DETECTOR_LABELS[best.cls]
+        return best, speciesnet.combine(probabilities, detector_label, best.confidence, self.tables)
 
-    def predict_image(self, img) -> tuple[np.ndarray, dict[str, Any]]:
+    def predict_image(self, image) -> tuple[np.ndarray, dict[str, Any]]:
         scores = np.zeros(len(self.meta.labels), dtype=np.float32)
-        found = self.detector(img)
-        info = _with_person({}, found, self.detector_params, img)
-        best, outcome = self.analyse(img, found)
-        idx = self.index.get(outcome.name) if outcome is not None else None
-        if idx is None or idx == 0:  # rien, vide, humain, véhicule, inconnu
+        found = self.detector(image)
+        info = self._person_info(found, image)
+        best, outcome = self.analyse(image, found)
+        label_index = self.index.get(outcome.name) if outcome is not None else None
+        if label_index is None or label_index == 0:  # rien, vide, humain, véhicule, inconnu
             scores[0] = 1.0
             return scores, info
-        scores[idx] = outcome.score
+        scores[label_index] = outcome.score
         scores[0] = 1.0 - outcome.score
-        return scores, {**info, "box": det.normalized_box(best.box, img.size)}
+        return scores, {**info, "box": detection.normalized_box(best.box, image.size)}
 
 
 DEMO_LABELS = {
@@ -349,9 +345,9 @@ class DemoClassifier:
         rows = []
         for item in batch:
             digest = hashlib.sha256(np.ascontiguousarray(item).tobytes()).digest()
-            rng = np.random.default_rng(int.from_bytes(digest[:8], "little"))
-            logits = rng.normal(0.0, 1.0, len(self.meta.labels))
-            logits[rng.integers(len(logits))] += 3.0  # une classe nettement en tête
+            generator = np.random.default_rng(int.from_bytes(digest[:8], "little"))
+            logits = generator.normal(0.0, 1.0, len(self.meta.labels))
+            logits[generator.integers(len(logits))] += 3.0  # une classe nettement en tête
             rows.append(logits)
         return softmax(np.asarray(rows, dtype=np.float32))
 
@@ -361,15 +357,6 @@ PIPELINES = {PIPELINE_DETECT_CLASSIFY: DetectClassifyPipeline, PIPELINE_DETECT: 
              PIPELINE_SPECIESNET: SpeciesNetPipeline}
 EXPORT_SCRIPT = {"fauna": "training/export_deepfaune.py", "smoke": "training/import_pyronear.py",
                  "fauna-guyane": "training/export_speciesnet.py"}
-
-
-def _missing_pipeline_files(folder: Path, meta: ModelMeta, pipeline: str) -> list[str]:
-    names = [meta.extra.get("detector", {}).get("file", "detector.onnx")]
-    if pipeline in (PIPELINE_DETECT_CLASSIFY, PIPELINE_SPECIESNET):
-        names.append(meta.extra.get("classifier", {}).get("file", "classifier.onnx"))
-    if pipeline == PIPELINE_SPECIESNET:
-        names.append(meta.extra.get("classifier", {}).get("tables", "speciesnet.json"))
-    return [str(folder / n) for n in names if not (folder / n).is_file()]
 
 
 @dataclass(frozen=True)
@@ -384,10 +371,10 @@ class Region:
     @classmethod
     def from_meta(cls, raw: dict[str, Any], where: Path) -> "Region":
         try:
-            lat, lon = (float(v) for v in raw["lat"]), (float(v) for v in raw["lon"])
+            lat, lon = (float(value) for value in raw["lat"]), (float(value) for value in raw["lon"])
             region = cls(str(raw["name"]), tuple(sorted(lat)), tuple(sorted(lon)), raw.get("country"))
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError(f"{where}: bloc region invalide ({exc})") from exc
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError(f"{where}: bloc region invalide ({error})") from error
         if len(region.lat) != 2 or len(region.lon) != 2:
             raise ValueError(f"{where}: region.lat et region.lon attendent [min, max]")
         return region
@@ -398,8 +385,8 @@ class Region:
         return self.lat[0] <= lat <= self.lat[1] and self.lon[0] <= lon <= self.lon[1]
 
     def to_dict(self) -> dict[str, Any]:
-        d = {"lat": list(self.lat), "lon": list(self.lon)}
-        return d | ({"country": self.country} if self.country else {})
+        fields = {"lat": list(self.lat), "lon": list(self.lon)}
+        return fields | ({"country": self.country} if self.country else {})
 
 
 class RegionalModels:
@@ -432,38 +419,60 @@ class RegionalModels:
 
 def _load_folder(folder: Path, task: str) -> Classifier | None:
     """Modèle d'un dossier, ou None s'il n'y en a pas (fichiers manquants signalés dans le journal)."""
-    onnx_path, meta_path = folder / "model.onnx", folder / "meta.json"
-    meta = ModelMeta.load(meta_path) if meta_path.is_file() else None
-    pipeline = meta.extra.get("pipeline") if meta is not None else None
-    if pipeline and pipeline not in PIPELINES:
-        raise ValueError(f"{meta_path}: pipeline inconnu ({pipeline})")
-    missing = _missing_pipeline_files(folder, meta, pipeline) if pipeline else []
-    if missing:
-        # les gros .onnx ne sont pas dans git : un dépôt fraîchement cloné n'a que meta.json
-        log.warning("%s : %s introuvable(s) (lancer %s)", folder.name, ", ".join(missing),
-                    EXPORT_SCRIPT.get(folder.name, "le script d'export"))
+    meta_path = folder / "meta.json"
+    if not meta_path.is_file():
         return None
-    if meta is None or not (pipeline or onnx_path.is_file()):
+    meta = ModelMeta.load(meta_path)
+    pipeline = meta.extra.get("pipeline")
+
+    # les fichiers du modèle sont-ils là ?
+    if pipeline:
+        if pipeline not in PIPELINES:
+            raise ValueError(f"{meta_path}: pipeline inconnu ({pipeline})")
+        missing = PIPELINES[pipeline].missing_files(folder, meta)
+        if missing:
+            # les gros .onnx ne sont pas dans git : un dépôt fraîchement cloné n'a que meta.json
+            log.warning("%s : %s introuvable(s) (lancer %s)", folder.name, ", ".join(missing),
+                        EXPORT_SCRIPT.get(folder.name, "le script d'export"))
+            return None
+    elif not (folder / "model.onnx").is_file():
         return None
+
+    # meta.json correspond-il à la tâche ?
     if meta.task != task or meta.kind != TASK_MEDIA[task]:
         raise ValueError(f"{meta_path}: tâche/type incohérents ({meta.task}/{meta.kind})")
-    if pipeline:
-        if meta.kind != "image":
-            raise ValueError(f"{meta_path}: un pipeline avec détecteur analyse des images")
-        model = PIPELINES[pipeline](folder, meta)
-    else:
-        model = OnnxClassifier(onnx_path, meta)
+    if pipeline and meta.kind != "image":
+        raise ValueError(f"{meta_path}: un pipeline avec détecteur analyse des images")
+
+    model = PIPELINES[pipeline](folder, meta) if pipeline else OnnxClassifier(folder / "model.onnx", meta)
     log.info("modèle %s chargé (version %s, %d classes%s)", folder.name, meta.version, len(meta.labels),
              f", pipeline {pipeline}" if pipeline else "")
     return model
 
 
+def _load_regional(models_dir: Path, task: str) -> list[tuple[Region, Classifier]]:
+    """Modèles régionaux d'une tâche : dossiers `<tâche>-<région>/` dont meta.json a un bloc "region"."""
+    regional = []
+    for meta_path in sorted(models_dir.glob(f"{task}-*/meta.json")):
+        folder = meta_path.parent
+        raw_region = ModelMeta.load(meta_path).extra.get("region")
+        if raw_region is None:
+            log.warning("%s : pas de bloc region dans meta.json, dossier ignoré", folder.name)
+            continue
+        region = Region.from_meta(raw_region, meta_path)
+        model = _load_folder(folder, task)
+        if model is not None:
+            regional.append((region, model))
+            log.info("tâche %s : modèle %s pour la région %s", task, folder.name, region.name)
+    return regional
+
+
 def load_models(models_dir: Path, demo: bool = False) -> dict[str, Classifier]:
     """Charge un modèle par tâche. Une tâche sans modèle (et hors mode démo) est désactivée.
 
-    Les dossiers `<tâche>-<région>/` dont meta.json a un bloc "region"
-    (faune de Guyane : `fauna-guyane/`) s'ajoutent au modèle de la tâche :
-    la position de la photo choisit lequel l'analyse (voir RegionalModels).
+    Les modèles régionaux (faune de Guyane : `fauna-guyane/`) s'ajoutent au
+    modèle de la tâche : la position de la photo choisit lequel l'analyse
+    (voir RegionalModels).
     """
     models: dict[str, Classifier] = {}
     for task in TASKS:
@@ -474,21 +483,7 @@ def load_models(models_dir: Path, demo: bool = False) -> dict[str, Classifier]:
         elif model is None:
             log.warning("tâche %s : pas de modèle dans %s", task, models_dir / task)
 
-        regional = []
-        for folder in sorted(models_dir.glob(f"{task}-*")):
-            meta_path = folder / "meta.json"
-            if not folder.is_dir() or not meta_path.is_file():
-                continue
-            raw_region = ModelMeta.load(meta_path).extra.get("region")
-            if raw_region is None:
-                log.warning("%s : pas de bloc region dans meta.json, dossier ignoré", folder.name)
-                continue
-            region = Region.from_meta(raw_region, meta_path)
-            regional_model = _load_folder(folder, task)
-            if regional_model is not None:
-                regional.append((region, regional_model))
-                log.info("tâche %s : modèle %s pour la région %s", task, folder.name, region.name)
-
+        regional = _load_regional(models_dir, task)
         if regional:
             models[task] = RegionalModels(model, regional)
         elif model is not None:

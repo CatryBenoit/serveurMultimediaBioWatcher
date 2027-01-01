@@ -130,7 +130,7 @@ def test_decode_yolov5_scales_boxes_and_multiplies_confidences():
     assert [d.cls for d in found] == [1, 0]
     assert found[1].confidence == pytest.approx(0.72)
     assert found[1].box.tolist() == [22.0, 19.0, 42.0, 29.0]  # bande de 8 px en haut retirée, arrondi
-    assert sn.best_detection(found).cls == 0
+    assert det.best_animal(found, sn.DETECTION_THRESHOLD, inclusive=True).cls == 0
     with pytest.raises(ValueError):
         det.decode_yolov5(np.zeros((1, 8, 2)), (64, 48), (64, 64), 0.01)
 

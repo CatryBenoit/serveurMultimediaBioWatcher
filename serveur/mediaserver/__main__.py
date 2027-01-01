@@ -19,52 +19,53 @@ from .server import MediaServer
 
 
 def parse_args(argv=None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(prog="mediaserver", description="Serveur d'analyse multimédia BioWatcher")
-    p.add_argument("--host", help="adresse d'écoute WebSocket (défaut 0.0.0.0)")
-    p.add_argument("--port", type=int, help="port WebSocket (défaut 8765)")
-    p.add_argument("--central", metavar="HOTE:PORT", help="serveur de centralisation (défaut 127.0.0.1:5000)")
-    p.add_argument("--no-central", action="store_true", help="ne rien envoyer au serveur de centralisation")
-    p.add_argument("--models", type=Path, help="dossier des modèles (défaut ./models)")
-    p.add_argument("--storage", type=Path, help="dossier de stockage des médias (défaut ./storage)")
-    p.add_argument("--demo", action="store_true", help="faux modèles pour les tâches sans model.onnx")
-    p.add_argument("-v", "--verbose", action="store_true", help="journal détaillé")
-    return p.parse_args(argv)
+    parser = argparse.ArgumentParser(prog="mediaserver", description="Serveur d'analyse multimédia BioWatcher")
+    parser.add_argument("--host", help="adresse d'écoute WebSocket (défaut 0.0.0.0)")
+    parser.add_argument("--port", type=int, help="port WebSocket (défaut 8765)")
+    parser.add_argument("--central", metavar="HOTE:PORT", help="serveur de centralisation (défaut 127.0.0.1:5000)")
+    parser.add_argument("--no-central", action="store_true", help="ne rien envoyer au serveur de centralisation")
+    parser.add_argument("--models", type=Path, help="dossier des modèles (défaut ./models)")
+    parser.add_argument("--storage", type=Path, help="dossier de stockage des médias (défaut ./storage)")
+    parser.add_argument("--demo", action="store_true", help="faux modèles pour les tâches sans model.onnx")
+    parser.add_argument("-v", "--verbose", action="store_true", help="journal détaillé")
+    return parser.parse_args(argv)
 
 
 def build_config(args: argparse.Namespace) -> Config:
-    cfg = Config.from_env()
+    config = Config.from_env()
     if args.host:
-        cfg.host = args.host
+        config.host = args.host
     if args.port is not None:
-        cfg.port = args.port
+        config.port = args.port
     if args.central:
         host, _, port = args.central.rpartition(":")
-        cfg.central_host, cfg.central_port = host or "127.0.0.1", int(port)
+        config.central_host, config.central_port = host or "127.0.0.1", int(port)
     if args.no_central:
-        cfg.central_enabled = False
+        config.central_enabled = False
     if args.models:
-        cfg.models_dir = args.models
+        config.models_dir = args.models
     if args.storage:
-        cfg.storage_dir = args.storage
+        config.storage_dir = args.storage
     if args.demo:
-        cfg.demo = True
-    return cfg
+        config.demo = True
+    return config
 
 
-async def run(cfg: Config) -> None:
-    models = load_models(cfg.models_dir, demo=cfg.demo)
+async def run(config: Config) -> None:
+    models = load_models(config.models_dir, demo=config.demo)
     if not models:
         logging.warning("aucun modèle chargé : toutes les analyses répondront 'unavailable' "
                         "(entraîner les modèles ou lancer avec --demo)")
-    central = CentralClient(cfg.central_host, cfg.central_port, cfg.central_queue_size, cfg.central_enabled)
-    server = MediaServer(cfg, models, central)
+    central = CentralClient(config.central_host, config.central_port,
+                            config.central_queue_size, config.central_enabled)
+    server = MediaServer(config, models, central)
     await server.start()
 
     stop = asyncio.Event()
-    loop = asyncio.get_running_loop()
-    for sig in (signal.SIGINT, signal.SIGTERM):
+    event_loop = asyncio.get_running_loop()
+    for signal_number in (signal.SIGINT, signal.SIGTERM):
         try:
-            loop.add_signal_handler(sig, stop.set)
+            event_loop.add_signal_handler(signal_number, stop.set)
         except NotImplementedError:  # Windows : Ctrl+C lève KeyboardInterrupt
             pass
     try:

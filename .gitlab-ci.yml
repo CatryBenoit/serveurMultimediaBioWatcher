@@ -13,10 +13,13 @@ tests-serveur:
     - cd serveur
     - pip install -e ".[test]"
     - python -m pytest -q --junitxml=report.xml
+    - python -m behave --format progress --junit --junit-directory rapports-acceptation
   artifacts:
     when: always
     reports:
-      junit: serveur/report.xml
+      junit:
+        - serveur/report.xml
+        - serveur/rapports-acceptation/*.xml
 
 # vérifie que les scripts d'entraînement tournent et que leurs modèles se chargent dans le serveur
 # (faux jeu de données minuscule, quelques secondes ; lancé seulement si training/ ou le prétraitement change)
